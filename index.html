@@ -45,7 +45,9 @@
     tbody th { font-weight: 600; }
     .value { font-variant-numeric: tabular-nums; white-space: nowrap; }
     .not-recorded { color: var(--muted); font-style: italic; }
-    .hint { display: block; font-weight: 400; font-size: 0.9rem; color: var(--muted); }
+    /* Out-of-range marker: a word plus an icon, so it never relies on color alone. */
+    .flag { display: inline-block; margin-top: 0.25rem; padding: 0.05rem 0.45rem; border: 1px solid var(--error-text);
+            border-radius: 4px; color: var(--error-text); background: var(--error-bg); font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
     .note { margin-top: 0.75rem; font-size: 0.95rem; color: var(--muted); }
 
     .status { color: var(--muted); }
@@ -116,7 +118,7 @@
           </thead>
           <tbody id="results-body"></tbody>
         </table>
-        <p id="results-note" class="note" hidden>These results are for your information. Ask your care team what they mean for you.</p>
+        <p id="results-note" class="note" hidden>These results are for your information. A “High” or “Low” marker uses the range from your record, or general adult guidelines when your record has none. Ask your care team what your results mean for you.</p>
       </section>
 
       <p class="actions"><a href="./" id="sign-out">Sign out</a></p>
@@ -172,7 +174,10 @@
     // Shows the identity card. Reads Patient.name, gender and birthDate.
     // The student should see the patient's name, gender, birth date and age,
     // or "Not recorded" for any field the sandbox left empty.
+    var patientGender = null;
+
     function showPatient(patient) {
+      patientGender = patient.gender || null;
       var name = formatName(patient);
       document.getElementById("loading").hidden = true;
       document.getElementById("signed-out").hidden = true;
@@ -261,9 +266,9 @@
       var rows = [
         heightRow(latest(withCode(results.height, CODES.height))),
         bloodPressureRow(results.bloodPressure),
-        quantityRow("HDL cholesterol", latest(withCode(results.hdl, CODES.hdl)), "The \u201cgood\u201d cholesterol"),
+        quantityRow("HDL cholesterol", latest(withCode(results.hdl, CODES.hdl)), hdlGuideline()),
         // Either LDL code counts; the newest of the two is shown.
-        quantityRow("LDL cholesterol", latest(withCode(results.ldl, CODES.ldl)), "The \u201cbad\u201d cholesterol")
+        quantityRow("LDL cholesterol", latest(withCode(results.ldl, CODES.ldl)), { high: 160 })
       ];
 
       var body = document.getElementById("results-body");
@@ -277,12 +282,12 @@
     // valueQuantity.unit, and the result date.
     // You should see the number rounded to a whole number with its unit, for
     // example "176 cm" or "70 mg/dL", or "Not recorded" when the value is missing.
-    // An optional hint adds a short plain-language line under the label, for
-    // example "The good cholesterol" under HDL cholesterol.
-    function quantityRow(label, observation, hint) {
+    // The optional guideline ({ low, high }) is only used for the out-of-range
+    // marker when the Observation itself has no interpretation or range.
+    function quantityRow(label, observation, guideline) {
       return {
         label: label,
-        hint: hint,
+        flag: observation ? rangeFlag(observation, observation.valueQuantity, guideline) : null,
         text: formatQuantity(observation && observation.valueQuantity),
         date: observation ? observationDate(observation) : null
       };
@@ -331,7 +336,13 @@
         var unit = unitOf(systolic) || unitOf(diastolic);
         if (unit) text += " " + unit;
       }
-      return { label: "Blood pressure", text: text, date: date || null };
+      var flag = null;
+      if (hasValue(systolic) && hasValue(diastolic)) {
+        flag = (panel && rangeFlag(panel, null, null))
+          || rangeFlag(null, systolic, { high: 130 })
+          || rangeFlag(null, diastolic, { high: 80 });
+      }
+      return { label: "Blood pressure", text: text, date: date || null, flag: flag };
     }
 
     // Reads one component (for example systolic) from a blood pressure panel.
@@ -344,6 +355,43 @@
       return match && match.valueQuantity;
     }
 
+    // Decides whether a result gets a "High" or "Low" marker, in this order:
+    //   1. Observation.interpretation (the lab's own flag, such as H or L)
+    //   2. Observation.referenceRange (the lab's low and high values)
+    //   3. A general adult guideline passed in by the row, if any
+    // Returns "High", "Low", or null. You should see a small "▲ High" or
+    // "▼ Low" label under the value, or nothing when the result is in range.
+    function rangeFlag(observation, quantity, guideline) {
+      if (observation) {
+        var codes = [];
+        (observation.interpretation || []).forEach(function (concept) {
+          (concept.coding || []).forEach(function (coding) { codes.push(coding.code); });
+        });
+        if (codes.some(function (c) { return c === "H" || c === "HH" || c === "HU"; })) return "High";
+        if (codes.some(function (c) { return c === "L" || c === "LL" || c === "LU"; })) return "Low";
+        if (codes.some(function (c) { return c === "N"; })) return null;
+      }
+      if (!hasValue(quantity)) return null;
+      var value = Number(quantity.value);
+      var range = observation && (observation.referenceRange || [])[0];
+      if (range && (range.low || range.high)) {
+        if (range.high && hasValue(range.high) && value > Number(range.high.value)) return "High";
+        if (range.low && hasValue(range.low) && value < Number(range.low.value)) return "Low";
+        return null;
+      }
+      if (guideline && unitOf(quantity).toLowerCase() !== "mmol/l") {
+        if (guideline.high !== undefined && value >= guideline.high) return "High";
+        if (guideline.low !== undefined && value < guideline.low) return "Low";
+      }
+      return null;
+    }
+
+    // General adult guideline for HDL in mg/dL: below 40 is low, or below 50
+    // when the patient's recorded gender is female. Reads Patient.gender.
+    function hdlGuideline() {
+      return { low: patientGender === "female" ? 50 : 40 };
+    }
+
     // Draws one table row: measurement label, result, and date.
     // The student should see the label in bold, the value, and the date when
     // the resource has one, or "No date" when it does not.
@@ -353,18 +401,19 @@
       var th = document.createElement("th");
       th.scope = "row";
       th.textContent = row.label;
-      if (row.hint) {
-        var hint = document.createElement("span");
-        hint.className = "hint";
-        hint.textContent = row.hint;
-        th.appendChild(hint);
-      }
       tr.appendChild(th);
 
       var value = document.createElement("td");
       value.className = "value";
       value.textContent = row.text;
       if (row.text === "Not recorded") value.classList.add("not-recorded");
+      if (row.flag) {
+        var flag = document.createElement("span");
+        flag.className = "flag";
+        flag.textContent = (row.flag === "High" ? "\u25B2 " : "\u25BC ") + row.flag;
+        value.appendChild(document.createElement("br"));
+        value.appendChild(flag);
+      }
       tr.appendChild(value);
 
       var dateCell = document.createElement("td");
