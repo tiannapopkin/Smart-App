@@ -125,11 +125,13 @@
     var LOINC = "http://loinc.org";
     var CODES = {
       height: "8302-2",
-      bpPanel: "85354-9",
+      // Either blood pressure panel code counts: 85354-9 or 55284-4.
+      bpPanels: ["85354-9", "55284-4"],
       systolic: "8480-6",
       diastolic: "8462-4",
       hdl: "2085-9",
-      ldl: "13457-7"
+      // Either LDL code counts: 13457-7 (calculated) or 18262-6 (direct).
+      ldl: ["13457-7", "18262-6"]
     };
 
     var params = new URLSearchParams(location.search);
@@ -183,21 +185,45 @@
 
     // Requests this patient's observations for the four rows, one search per
     // row, using the patient id from the signed-in client (never a fixed id):
-    //   GET Observation?patient=<id>&code=http://loinc.org|<code>&_sort=-date
-    // The student should see the results table, the "no matching observations"
+    //   GET Observation?patient=<id>&code=http://loinc.org|<code>,...&_sort=-date
+    // Blood pressure asks for both panel codes (85354-9, 55284-4) plus the
+    // separate systolic and diastolic codes. LDL asks for 13457-7 and 18262-6.
+    // After the searches, it prints one line to the browser console with how
+    // many results came back for each code. A 0 for every code means this
+    // patient has no data; a 0 for one code only may mean the server uses a
+    // different code.
+    // You should see the results table, the "no matching observations"
     // message, or a plain-language error. The identity card stays either way.
+    // Nothing new appears on the page from the console line.
     function loadResults(client) {
       var patientId = client.patient.id;
-      return Promise.all([
-        searchObservations(client, patientId, [CODES.height]),
-        searchObservations(client, patientId, [CODES.bpPanel, CODES.systolic, CODES.diastolic]),
-        searchObservations(client, patientId, [CODES.hdl]),
-        searchObservations(client, patientId, [CODES.ldl])
-      ]).then(function (lists) {
+      var searches = [
+        [CODES.height],
+        CODES.bpPanels.concat([CODES.systolic, CODES.diastolic]),
+        [CODES.hdl],
+        CODES.ldl
+      ];
+      return Promise.all(searches.map(function (codes) {
+        return searchObservations(client, patientId, codes);
+      })).then(function (lists) {
+        console.log("Observation results per LOINC code:", countByCode(searches, lists));
         showResults({ height: lists[0], bloodPressure: lists[1], hdl: lists[2], ldl: lists[3] });
       }, function (error) {
         showResultsError(error);
       });
+    }
+
+    // Counts how many returned Observations carry each requested LOINC code.
+    // Reads code.coding[] on each Observation. Returns an object such as
+    // { "8302-2": 12, "85354-9": 30, "55284-4": 0, ... } for the console only.
+    function countByCode(searches, lists) {
+      var counts = {};
+      searches.forEach(function (codes, index) {
+        codes.forEach(function (code) {
+          counts[code] = withCode(lists[index], code).length;
+        });
+      });
+      return counts;
     }
 
     // Requests Observations for one patient and a list of LOINC codes, newest
@@ -233,6 +259,7 @@
         quantityRow("Height", latest(withCode(results.height, CODES.height))),
         bloodPressureRow(results.bloodPressure),
         quantityRow("HDL", latest(withCode(results.hdl, CODES.hdl))),
+        // Either LDL code counts; the newest of the two is shown.
         quantityRow("LDL", latest(withCode(results.ldl, CODES.ldl)))
       ];
 
@@ -244,8 +271,8 @@
 
     // Turns one Observation into a row. Reads valueQuantity.value and
     // valueQuantity.unit, and the result date.
-    // The student should see the number and unit together, for example
-    // "172.4 cm", or "Not recorded" when the value is missing.
+    // You should see the number rounded to a whole number with its unit, for
+    // example "176 cm" or "70 mg/dL", or "Not recorded" when the value is missing.
     function quantityRow(label, observation) {
       return {
         label: label,
@@ -254,14 +281,14 @@
       };
     }
 
-    // Builds the Blood pressure row. Prefers the newest panel (LOINC 85354-9)
-    // and reads systolic (8480-6) and diastolic (8462-4) from its component
-    // list. If there is no panel, it uses the newest separate systolic and
-    // diastolic Observations instead.
-    // The student should see "systolic/diastolic unit", for example
-    // "120/80 mmHg", or "Not recorded" if either number is missing.
+    // Builds the Blood pressure row. Prefers the newest panel with either code
+    // (LOINC 85354-9 or 55284-4) and reads systolic (8480-6) and diastolic
+    // (8462-4) from its component list. If there is no panel, it uses the
+    // newest separate systolic and diastolic Observations instead.
+    // You should see whole numbers as "systolic/diastolic unit", for example
+    // "118/76 mmHg", or "Not recorded" if either number is missing.
     function bloodPressureRow(observations) {
-      var panel = latest(withCode(observations, CODES.bpPanel));
+      var panel = latest(withCode(observations, CODES.bpPanels));
       var systolic, diastolic, date;
       if (panel) {
         systolic = componentQuantity(panel, CODES.systolic);
@@ -277,7 +304,7 @@
 
       var text = "Not recorded";
       if (hasValue(systolic) && hasValue(diastolic)) {
-        text = systolic.value + "/" + diastolic.value;
+        text = roundForDisplay(systolic.value) + "/" + roundForDisplay(diastolic.value);
         var unit = unitOf(systolic) || unitOf(diastolic);
         if (unit) text += " " + unit;
       }
@@ -343,9 +370,13 @@
       if (window.console) console.error(error);
     }
 
-    // Keeps only Observations whose code.coding[] includes this LOINC code.
+    // Keeps only Observations whose code.coding[] includes this LOINC code,
+    // or any of the codes when given a list (for example both LDL codes).
     function withCode(observations, code) {
-      return observations.filter(function (observation) { return hasCode(observation.code, code); });
+      var codes = Array.isArray(code) ? code : [code];
+      return observations.filter(function (observation) {
+        return codes.some(function (one) { return hasCode(observation.code, one); });
+      });
     }
 
     // True when a CodeableConcept has a LOINC coding with this code.
@@ -392,10 +423,20 @@
       return unit === "mm[Hg]" ? "mmHg" : unit;
     }
 
+    // Shows valueQuantity as "number unit", with the number rounded to a
+    // whole number for display only (the Observation itself is not changed).
+    // You should see, for example, "176 cm" or "70 mg/dL", or "Not recorded".
     function formatQuantity(quantity) {
       if (!hasValue(quantity)) return "Not recorded";
       var unit = unitOf(quantity);
-      return quantity.value + (unit ? " " + unit : "");
+      return roundForDisplay(quantity.value) + (unit ? " " + unit : "");
+    }
+
+    // Rounds a number to the nearest whole number for display, for example
+    // 175.8 becomes 176. Anything that is not a number is shown as it is.
+    function roundForDisplay(value) {
+      var number = Number(value);
+      return isFinite(number) ? String(Math.round(number)) : String(value);
     }
 
     function formatName(patient) {
