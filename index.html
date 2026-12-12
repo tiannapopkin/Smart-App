@@ -63,6 +63,47 @@
     .actions { margin-top: 2rem; }
     .actions a { display: inline-block; padding: 0.5rem 0; }
 
+    /* Larger text: the "A+" button sets this class on <html>. Everything is
+       sized in rem, so the whole page grows together. */
+    html.large-text { font-size: 125%; }
+
+    /* Header with the initials badge next to the page title. */
+    .page-header { display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1rem; }
+    .page-header h1 { margin: 0; }
+    .avatar {
+      flex: none; width: 3.25rem; height: 3.25rem; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: #e3edf8; color: #0b3d73; border: 2px solid #0b57a4;
+      font-weight: 700; font-size: 1.15rem; letter-spacing: 0.03em;
+    }
+
+    /* Toolbar buttons: Print summary and Larger text. */
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.5rem; }
+    .toolbar button {
+      font: inherit; font-size: 0.95rem; padding: 0.5rem 0.9rem; min-height: 2.75rem;
+      border: 1px solid var(--link); border-radius: 6px; background: #fff; color: var(--link); cursor: pointer;
+    }
+    .toolbar button[aria-pressed="true"] { background: var(--link); color: #fff; }
+
+    /* Blood pressure history. */
+    .history { margin-top: 1.5rem; }
+    .history h3 { font-size: 1.05rem; margin: 0 0 0.25rem; }
+    .trend { margin: 0 0 0.5rem; color: var(--muted); }
+
+    .print-only { display: none; }
+
+    @media print {
+      .toolbar, .actions, #signed-out, #loading { display: none !important; }
+      .print-only { display: block; }
+      body { font-size: 11pt; }
+      main { max-width: none; padding: 0; }
+      .card { border-color: #888; }
+      a { color: inherit; text-decoration: none; }
+      thead th { background: none; }
+      table, tr { page-break-inside: avoid; }
+      .flag { background: none; }
+    }
+
     @media (max-width: 30rem) {
       main { padding-top: 1rem; }
       .facts { grid-template-columns: 1fr; gap: 0; }
@@ -74,7 +115,10 @@
 </head>
 <body>
   <main>
-    <h1 id="page-title">My health record</h1>
+    <header class="page-header">
+      <div id="avatar" class="avatar" aria-hidden="true" hidden></div>
+      <h1 id="page-title">My health record</h1>
+    </header>
 
     <section id="signed-out" aria-labelledby="signed-out-heading">
       <h2 id="signed-out-heading">Sign in to see your record</h2>
@@ -88,6 +132,12 @@
     <p id="loading" class="status" role="status" hidden>Loading your record…</p>
 
     <div id="record" hidden>
+      <div class="toolbar">
+        <button type="button" id="print-button">Print or save summary</button>
+        <button type="button" id="text-size-button" aria-pressed="false">A+ Larger text</button>
+      </div>
+      <p class="print-only" id="printed-on"></p>
+
       <section class="card" aria-labelledby="identity-heading">
         <h2 id="identity-heading">About you</h2>
         <dl class="facts">
@@ -118,6 +168,19 @@
           </thead>
           <tbody id="results-body"></tbody>
         </table>
+        <div id="bp-history" class="history" hidden>
+          <h3 id="bp-history-heading">Blood pressure: last 3 readings</h3>
+          <p id="bp-trend" class="trend"></p>
+          <table aria-labelledby="bp-history-heading">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Reading</th>
+              </tr>
+            </thead>
+            <tbody id="bp-history-body"></tbody>
+          </table>
+        </div>
         <p id="results-note" class="note" hidden>These results are for your information. A “High” or “Low” marker uses the range from your record, or general adult guidelines when your record has none. Ask your care team what your results mean for you.</p>
       </section>
 
@@ -185,6 +248,10 @@
       document.getElementById("page-title").textContent =
         name === "Name not recorded" ? "My health record" : "Health record for " + name;
       document.getElementById("patient-name").textContent = name;
+      var initials = initialsOf(name);
+      var avatar = document.getElementById("avatar");
+      avatar.textContent = initials;
+      avatar.hidden = !initials;
       document.getElementById("patient-gender").textContent = formatGender(patient.gender);
       document.getElementById("patient-birth-date").textContent =
         patient.birthDate ? formatDate(patient.birthDate) : "Not recorded";
@@ -276,6 +343,7 @@
       rows.forEach(function (row) { body.appendChild(renderRow(row)); });
       document.getElementById("results-table").hidden = false;
       document.getElementById("results-note").hidden = false;
+      showBloodPressureHistory(results.bloodPressure);
     }
 
     // Turns one Observation into a row. Reads valueQuantity.value and
@@ -516,6 +584,115 @@
       var number = Number(value);
       return isFinite(number) ? String(Math.round(number)) : String(value);
     }
+
+    // Makes the initials for the badge from the name shown on the page, for
+    // example "Jane Testpatient" -> "JT". Uses letters only, so sandbox names
+    // with numbers in them still work. Returns "" when there is no name.
+    function initialsOf(name) {
+      if (!name || name === "Name not recorded") return "";
+      var words = name.split(/\s+/).map(function (word) {
+        return word.replace(/[^A-Za-z\u00C0-\u024F]/g, "");
+      }).filter(Boolean);
+      if (!words.length) return "";
+      var first = words[0].charAt(0);
+      var last = words.length > 1 ? words[words.length - 1].charAt(0) : "";
+      return (first + last).toUpperCase();
+    }
+
+    // Turns the blood pressure Observations into a list of readings, newest
+    // first. Each panel (LOINC 85354-9 or 55284-4) is one reading, using its
+    // systolic (8480-6) and diastolic (8462-4) components. If there are no
+    // panels, separate systolic and diastolic results with the same date are
+    // paired up. Readings missing either number are skipped.
+    function bloodPressureReadings(observations) {
+      var readings = [];
+      var panels = withCode(observations, CODES.bpPanels);
+      if (panels.length) {
+        panels.forEach(function (panel) {
+          readings.push({
+            systolic: componentQuantity(panel, CODES.systolic),
+            diastolic: componentQuantity(panel, CODES.diastolic),
+            date: observationDate(panel),
+            source: panel
+          });
+        });
+      } else {
+        var diastolicByDate = {};
+        withCode(observations, CODES.diastolic).forEach(function (obs) {
+          var d = observationDate(obs);
+          if (d && !diastolicByDate[d]) diastolicByDate[d] = obs.valueQuantity;
+        });
+        withCode(observations, CODES.systolic).forEach(function (obs) {
+          var d = observationDate(obs);
+          if (d && diastolicByDate[d]) {
+            readings.push({ systolic: obs.valueQuantity, diastolic: diastolicByDate[d], date: d, source: null });
+          }
+        });
+      }
+      return readings
+        .filter(function (r) { return hasValue(r.systolic) && hasValue(r.diastolic); })
+        .sort(function (a, b) { return timeOf(b.date) - timeOf(a.date); });
+    }
+
+    // Shows the last 3 blood pressure readings with their dates, plus a
+    // one-line trend comparing the top (systolic) numbers of the newest and
+    // oldest of those readings. Only appears when there are at least 2.
+    // You should see a small table under Recent results and a line such as
+    // "Your top number has gone up since Sep 3, 2025." Same marker rules apply.
+    function showBloodPressureHistory(observations) {
+      var readings = bloodPressureReadings(observations).slice(0, 3);
+      if (readings.length < 2) return;
+
+      var body = document.getElementById("bp-history-body");
+      body.textContent = "";
+      readings.forEach(function (r) {
+        var unit = unitOf(r.systolic) || unitOf(r.diastolic);
+        var flag = (r.source && rangeFlag(r.source, null, null))
+          || rangeFlag(null, r.systolic, { high: 130 })
+          || rangeFlag(null, r.diastolic, { high: 80 });
+        var row = renderRow({
+          label: r.date ? formatDate(r.date) : "No date",
+          text: roundForDisplay(r.systolic.value) + "/" + roundForDisplay(r.diastolic.value) + (unit ? " " + unit : ""),
+          date: null,
+          flag: flag
+        });
+        row.removeChild(row.lastChild); // this table has no separate date column
+        body.appendChild(row);
+      });
+
+      var newestTop = Number(readings[0].systolic.value);
+      var oldest = readings[readings.length - 1];
+      var change = newestTop - Number(oldest.systolic.value);
+      var since = oldest.date ? " since " + formatDate(oldest.date) : "";
+      var trend = change >= 5 ? "Your top number has gone up" + since + "."
+        : change <= -5 ? "Your top number has gone down" + since + "."
+        : "Your readings have stayed about the same" + since + ".";
+      document.getElementById("bp-trend").textContent = trend;
+      document.getElementById("bp-history").hidden = false;
+    }
+
+    // Print button: opens the browser's print window. Choosing "Save as PDF"
+    // there saves the summary as a file. Print styles hide the buttons and
+    // sign-out link and add the date the summary was printed.
+    document.getElementById("print-button").addEventListener("click", function () {
+      document.getElementById("printed-on").textContent =
+        "Summary printed " + new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+      window.print();
+    });
+
+    // Larger text button: switches the whole page to bigger text and back.
+    // The choice is remembered in this browser (localStorage) when allowed.
+    var textSizeButton = document.getElementById("text-size-button");
+    function setLargeText(on) {
+      document.documentElement.classList.toggle("large-text", on);
+      textSizeButton.setAttribute("aria-pressed", on ? "true" : "false");
+      textSizeButton.textContent = on ? "A\u2212 Normal text" : "A+ Larger text";
+      try { localStorage.setItem("largeText", on ? "1" : "0"); } catch (e) { /* storage blocked: ignore */ }
+    }
+    textSizeButton.addEventListener("click", function () {
+      setLargeText(!document.documentElement.classList.contains("large-text"));
+    });
+    try { if (localStorage.getItem("largeText") === "1") setLargeText(true); } catch (e) { /* ignore */ }
 
     function formatName(patient) {
       var names = Array.isArray(patient && patient.name) ? patient.name : [];
