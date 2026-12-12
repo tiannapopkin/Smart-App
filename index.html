@@ -45,6 +45,8 @@
     tbody th { font-weight: 600; }
     .value { font-variant-numeric: tabular-nums; white-space: nowrap; }
     .not-recorded { color: var(--muted); font-style: italic; }
+    .hint { display: block; font-weight: 400; font-size: 0.9rem; color: var(--muted); }
+    .note { margin-top: 0.75rem; font-size: 0.95rem; color: var(--muted); }
 
     .status { color: var(--muted); }
     .error {
@@ -102,7 +104,7 @@
         <h2 id="results-heading">Recent results</h2>
         <p id="results-status" class="status" role="status">Loading your results…</p>
         <div id="results-error" class="error" role="alert" hidden></div>
-        <p id="results-empty" hidden>This sandbox patient has no matching observations for height, blood pressure, HDL, or LDL.</p>
+        <p id="results-empty" hidden>No recent results to show yet. Your height, blood pressure, and cholesterol results will appear here once they are recorded.</p>
         <table id="results-table" hidden>
           <caption>Most recent value for each measurement</caption>
           <thead>
@@ -114,6 +116,7 @@
           </thead>
           <tbody id="results-body"></tbody>
         </table>
+        <p id="results-note" class="note" hidden>These results are for your information. Ask your care team what they mean for you.</p>
       </section>
 
       <p class="actions"><a href="./" id="sign-out">Sign out</a></p>
@@ -256,29 +259,49 @@
       }
 
       var rows = [
-        quantityRow("Height", latest(withCode(results.height, CODES.height))),
+        heightRow(latest(withCode(results.height, CODES.height))),
         bloodPressureRow(results.bloodPressure),
-        quantityRow("HDL", latest(withCode(results.hdl, CODES.hdl))),
+        quantityRow("HDL cholesterol", latest(withCode(results.hdl, CODES.hdl)), "The \u201cgood\u201d cholesterol"),
         // Either LDL code counts; the newest of the two is shown.
-        quantityRow("LDL", latest(withCode(results.ldl, CODES.ldl)))
+        quantityRow("LDL cholesterol", latest(withCode(results.ldl, CODES.ldl)), "The \u201cbad\u201d cholesterol")
       ];
 
       var body = document.getElementById("results-body");
       body.textContent = "";
       rows.forEach(function (row) { body.appendChild(renderRow(row)); });
       document.getElementById("results-table").hidden = false;
+      document.getElementById("results-note").hidden = false;
     }
 
     // Turns one Observation into a row. Reads valueQuantity.value and
     // valueQuantity.unit, and the result date.
     // You should see the number rounded to a whole number with its unit, for
     // example "176 cm" or "70 mg/dL", or "Not recorded" when the value is missing.
-    function quantityRow(label, observation) {
+    // An optional hint adds a short plain-language line under the label, for
+    // example "The good cholesterol" under HDL cholesterol.
+    function quantityRow(label, observation, hint) {
       return {
         label: label,
+        hint: hint,
         text: formatQuantity(observation && observation.valueQuantity),
         date: observation ? observationDate(observation) : null
       };
+    }
+
+    // Builds the Height row. Reads valueQuantity like quantityRow does. When
+    // the unit is centimetres, it also shows feet and inches first, because
+    // most US patients know their height that way.
+    // You should see something like "5 ft 9 in (176 cm)", or "Not recorded".
+    function heightRow(observation) {
+      var row = quantityRow("Height", observation);
+      var quantity = observation && observation.valueQuantity;
+      if (hasValue(quantity) && unitOf(quantity) === "cm") {
+        var totalInches = Math.round(Number(quantity.value) / 2.54);
+        var feet = Math.floor(totalInches / 12);
+        var inches = totalInches % 12;
+        row.text = feet + " ft " + inches + " in (" + row.text + ")";
+      }
+      return row;
     }
 
     // Builds the Blood pressure row. Prefers the newest panel with either code
@@ -330,6 +353,12 @@
       var th = document.createElement("th");
       th.scope = "row";
       th.textContent = row.label;
+      if (row.hint) {
+        var hint = document.createElement("span");
+        hint.className = "hint";
+        hint.textContent = row.hint;
+        th.appendChild(hint);
+      }
       tr.appendChild(th);
 
       var value = document.createElement("td");
