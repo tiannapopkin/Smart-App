@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nutrition Snapshot</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --brand: #0b5f6b;
@@ -117,6 +118,46 @@
     .visit ul { margin: 0; padding-left: 1.2rem; }
     .visit li + li { margin-top: 0.3rem; }
 
+    /* Tabs */
+    .tabs { display: flex; gap: 0.25rem; margin-top: 1.25rem; border-bottom: 2px solid var(--border); }
+    .tabs button {
+      font: inherit; font-weight: 600; color: var(--muted); background: none; border: none;
+      border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 0.6rem 1rem; cursor: pointer;
+    }
+    .tabs button[aria-selected="true"] { color: var(--brand); border-bottom-color: var(--brand); }
+    .tabs button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .panel.inactive { display: none; }
+    .panel:focus { outline: none; }
+
+    .glance, .share { margin-top: 1.25rem; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.25rem; }
+    .glance h2, .share h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
+    .share p { margin: 0.4rem 0; }
+    .share .button { border: none; cursor: pointer; font: inherit; font-weight: 600; margin: 0.25rem 0 0; }
+    .share-result { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: flex-start; margin-top: 0.75rem; }
+    .qr { background: #fff; padding: 8px; border: 1px solid var(--border); border-radius: 8px; }
+    .qr img, .qr canvas { display: block; }
+    .share-actions { flex: 1 1 16rem; }
+    .share-actions label { font-weight: 600; font-size: 0.9rem; }
+    .share-actions input { width: 100%; font: inherit; font-size: 0.85rem; padding: 0.45rem; border: 1px solid var(--border); border-radius: 6px; margin-top: 0.25rem; }
+    .share-actions a { margin-left: 0.75rem; font-size: 0.95rem; }
+
+    /* Chart range buttons */
+    .range { display: flex; align-items: center; gap: 0.25rem; font-size: 0.85rem; }
+    .range-label { color: var(--muted); margin-right: 0.25rem; }
+    .range button {
+      font: inherit; color: var(--brand); background: #fff; border: 1px solid var(--border);
+      border-radius: 999px; padding: 0.2rem 0.7rem; cursor: pointer; min-height: 2rem;
+    }
+    .range button[aria-pressed="true"] { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+    /* Chart tooltip */
+    .chart { position: relative; }
+    .chart svg:focus { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+    .tip {
+      position: absolute; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap;
+      background: var(--text); color: #fff; font-size: 0.8rem; padding: 0.2rem 0.5rem; border-radius: 4px;
+    }
+
     .footnote { margin: 1.25rem 0 0; font-size: 0.85rem; color: var(--muted); }
     .footnote + .footnote { margin-top: 0.4rem; }
 
@@ -136,7 +177,8 @@
     @media print {
       body { background: #fff; font-size: 11pt; }
       .topbar { background: none; color: #000; border-bottom: 2px solid #000; }
-      .avatar, .logout, .icon-buttons, details.learn, details.all, #signed-out, #loading { display: none !important; }
+      .avatar, .logout, .icon-buttons, details.learn, details.all, #signed-out, #loading, .tabs, .range, .share, .glance, .tip { display: none !important; }
+      .panel.inactive { display: block; }
       .banner, .tile { border-color: #999; }
       .grid { grid-template-columns: 1fr 1fr; }
       .tile { break-inside: avoid; }
@@ -146,7 +188,7 @@
     @media (max-width: 30rem) {
       .account-name { display: none; }
       .icon-button .label { display: none; }
-      .section-head p { display: none; }
+      .range-label { display: none; }
     }
   </style>
 </head>
@@ -200,27 +242,76 @@
       <div id="results-error" class="error" role="alert" hidden></div>
       <div id="results-empty" class="empty" hidden>No nutrition results on file yet. Biometrics and lab results will appear here once they are recorded.</div>
 
-      <section id="visit-summary" class="visit" aria-labelledby="visit-heading" hidden>
-        <h2 id="visit-heading">For your next visit</h2>
-        <ul id="visit-list"></ul>
-      </section>
+      <div id="tabs" class="tabs" role="tablist" aria-label="Sections" hidden>
+        <button type="button" role="tab" id="tab-summary" aria-controls="panel-summary" aria-selected="true">Summary</button>
+        <button type="button" role="tab" id="tab-biometrics" aria-controls="panel-biometrics" aria-selected="false" tabindex="-1">Biometrics</button>
+        <button type="button" role="tab" id="tab-labs" aria-controls="panel-labs" aria-selected="false" tabindex="-1">Labs</button>
+      </div>
 
-      <section id="measurements" aria-labelledby="measurements-heading" hidden>
-        <div class="section-head">
-          <h2 id="measurements-heading">Biometrics</h2>
-          <p>Most recent value for each</p>
-        </div>
-        <div id="measurements-grid" class="grid"></div>
-      </section>
+      <div id="panel-summary" class="panel" role="tabpanel" aria-labelledby="tab-summary" tabindex="0">
+        <section id="visit-summary" class="visit" aria-labelledby="visit-heading" hidden>
+          <h2 id="visit-heading">For your next visit</h2>
+          <ul id="visit-list"></ul>
+        </section>
 
-      <section id="labs" aria-labelledby="labs-heading" hidden>
-        <div class="section-head">
-          <h2 id="labs-heading">Recent labs</h2>
-          <p>Most recent result for each test</p>
-        </div>
-        <div id="labs-grid" class="grid"></div>
-        <p class="footnote" id="labs-missing" hidden></p>
-      </section>
+        <section id="glance" class="glance" aria-labelledby="glance-heading" hidden>
+          <h2 id="glance-heading">Latest results</h2>
+          <table class="history-table">
+            <thead><tr><th scope="col">Test</th><th scope="col">Result</th><th scope="col">Date</th></tr></thead>
+            <tbody id="glance-body"></tbody>
+          </table>
+        </section>
+
+        <section id="share" class="share" aria-labelledby="share-heading" hidden>
+          <h2 id="share-heading">Share with your care team</h2>
+          <p>Create a link and QR code for your latest biometrics and labs. A new provider or dietitian can scan it instead of asking you to fill in forms.</p>
+          <p><button type="button" class="button" id="share-button">Create link and QR code</button></p>
+          <p id="share-status" class="status" role="status"></p>
+          <div id="share-result" class="share-result" hidden>
+            <div id="qr" class="qr" role="img" aria-label="QR code for your health link"></div>
+            <div class="share-actions">
+              <label for="share-link">Health link</label>
+              <input id="share-link" type="text" readonly>
+              <p>
+                <button type="button" class="icon-button" id="copy-link">Copy link</button>
+                <a id="open-link" href="#" target="_blank" rel="noopener">Preview what they will see</a>
+              </p>
+              <p class="footnote">Anyone with this link or QR code can view the summary, so share it only with people you choose. This demo uses a public test server and synthetic data.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="panel-biometrics" class="panel inactive" role="tabpanel" aria-labelledby="tab-biometrics" tabindex="0">
+        <section id="measurements" aria-labelledby="measurements-heading" hidden>
+          <div class="section-head">
+            <h2 id="measurements-heading">Biometrics</h2>
+            <div class="range" role="group" aria-label="Chart range">
+              <span class="range-label">Charts:</span>
+              <button type="button" data-range="6" aria-pressed="true">Last 6</button>
+              <button type="button" data-range="12" aria-pressed="false">Last 12</button>
+              <button type="button" data-range="all" aria-pressed="false">All</button>
+            </div>
+          </div>
+          <div id="measurements-grid" class="grid"></div>
+        </section>
+      </div>
+
+      <div id="panel-labs" class="panel inactive" role="tabpanel" aria-labelledby="tab-labs" tabindex="0">
+        <section id="labs" aria-labelledby="labs-heading" hidden>
+          <div class="section-head">
+            <h2 id="labs-heading">Recent labs</h2>
+            <div class="range" role="group" aria-label="Chart range">
+              <span class="range-label">Charts:</span>
+              <button type="button" data-range="6" aria-pressed="true">Last 6</button>
+              <button type="button" data-range="12" aria-pressed="false">Last 12</button>
+              <button type="button" data-range="all" aria-pressed="false">All</button>
+            </div>
+          </div>
+          <div id="labs-grid" class="grid"></div>
+          <p class="footnote" id="labs-missing" hidden></p>
+        </section>
+      </div>
 
       <p class="footnote" id="results-note" hidden>“High” and “Low” use the range in your record, or general adult guidelines when none is given. Ask your care team what your results mean for you.</p>
       <p class="footnote" id="results-scope" hidden>This view shows biometrics and selected labs only. Conditions, medicines, allergies, and nutrition orders are not shown here, which does not mean you have none.</p>
@@ -279,6 +370,9 @@
     };
 
     var patientGender = null;
+    var currentPatient = null;   // the Patient resource, kept for the health link
+    var currentResults = null;   // Observations by key, kept for re-drawing and sharing
+    var chartCount = 6;          // readings per chart: 6, 12, or Infinity ("All")
 
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
@@ -323,6 +417,7 @@
     // with "Not recorded" for anything missing.
     function showPatient(patient) {
       patientGender = patient.gender || null;
+      currentPatient = patient;
       var name = formatName(patient);
       var initials = initialsOf(name);
       document.getElementById("loading").hidden = true;
@@ -383,10 +478,8 @@
       });
     }
 
-    // Builds the Biometrics cards (always all three, with "Not recorded"
-    // when empty) and the Recent labs cards (only labs that have results;
-    // the rest are listed by name under "No results on file").
-    // You should see the two sections, or the "no results" message when the
+    // Stores the results, then draws everything and shows the tabs.
+    // You should see the Summary tab, or the "no results" message when the
     // patient has nothing at all.
     function showResults(results) {
       document.getElementById("results-status").hidden = true;
@@ -395,7 +488,20 @@
         document.getElementById("results-empty").hidden = false;
         return;
       }
+      currentResults = results;
+      renderResults();
+      document.getElementById("tabs").hidden = false;
+      document.getElementById("share").hidden = false;
+      document.getElementById("results-note").hidden = false;
+      document.getElementById("results-scope").hidden = false;
+    }
 
+    // Draws the Biometrics cards (always all three, with "Not recorded" when
+    // empty), the Labs cards (only labs that have results; the rest are
+    // listed by name), the Latest results table, and the visit summary.
+    // Runs again when the chart range changes.
+    function renderResults() {
+      var results = currentResults;
       var cards = [];
       var measurements = document.getElementById("measurements-grid");
       measurements.textContent = "";
@@ -418,15 +524,50 @@
         }
       });
       var missingNote = document.getElementById("labs-missing");
+      missingNote.hidden = !missing.length;
       if (missing.length) {
         missingNote.textContent = (missing.length === LABS.length ? "No lab results on file for: " : "No results on file for: ")
           + missing.join(", ") + ".";
-        missingNote.hidden = false;
       }
       document.getElementById("labs").hidden = false;
-      showVisitSummary(cards, missing);
-      document.getElementById("results-note").hidden = false;
-      document.getElementById("results-scope").hidden = false;
+      showGlance(cards);
+      // The visit summary always uses the default 6-reading trends, so it
+      // does not change when the chart range buttons are used.
+      var summaryCards = cards;
+      if (chartCount !== 6) {
+        var saved = chartCount;
+        chartCount = 6;
+        summaryCards = [weightCard(results.weight), bmiCard(results.bmi), heightCard(results.height)];
+        LABS.forEach(function (lab) { if (results[lab.key].length) summaryCards.push(labCard(lab, results[lab.key])); });
+        chartCount = saved;
+      }
+      showVisitSummary(summaryCards, missing);
+    }
+
+    // "Latest results" table on the Summary tab: one row per card that has a
+    // value, with its marker and date. Clicking a test name opens its tab.
+    function showGlance(cards) {
+      var body = document.getElementById("glance-body");
+      body.textContent = "";
+      cards.forEach(function (card) {
+        if (card.big === null) return;
+        var tr = el("tr");
+        var nameCell = el("td");
+        var link = el("a", null, card.title);
+        link.href = "#";
+        link.addEventListener("click", function (event) {
+          event.preventDefault();
+          selectTab(card.key === "weight" || card.key === "bmi" || card.key === "height" ? "biometrics" : "labs");
+        });
+        nameCell.appendChild(link);
+        tr.appendChild(nameCell);
+        var value = el("td", null, card.big + (card.unit ? " " + card.unit : ""));
+        if (card.flag) value.appendChild(el("span", "flag", (card.flag === "High" ? "\u25B2 " : "\u25BC ") + card.flag));
+        tr.appendChild(value);
+        tr.appendChild(el("td", null, formatDate(card.date)));
+        body.appendChild(tr);
+      });
+      document.getElementById("glance").hidden = false;
     }
 
     // "For your next visit" card. Built only from the cards already on the
@@ -508,7 +649,7 @@
         card.unit = "lb";
         if (unitOf(newest.valueQuantity) === "kg") card.extra = roundForDisplay(newest.valueQuantity.value) + " kg";
       }
-      var readings = lastReadings(observations, 6);
+      var readings = lastReadings(observations, chartCount);
       if (readings.length >= 2 && readings.every(function (o) { return toPounds(o.valueQuantity) !== null; })) {
         card.chart = { readings: readings, value: function (o) { return toPounds(o.valueQuantity); }, unit: "lb", decimals: 0 };
         var first = readings[readings.length - 1];
@@ -554,7 +695,7 @@
         : lab.guideline === "creatinine" ? creatinineGuideline() : lab.guideline;
       var card = baseCard(lab.key, lab.title, newest, guideline, lab.decimals);
       card.history = historyRows(card, observations);
-      var readings = lastReadings(observations, 6);
+      var readings = lastReadings(observations, chartCount);
       if (readings.length < 2) return card;
       var unit = unitOf(readings[0].valueQuantity);
       var first = readings[readings.length - 1];
@@ -700,8 +841,9 @@
     }
 
     // Draws a small line chart (plain SVG, no library) of the readings,
-    // oldest on the left. The chart has a text label listing every reading
-    // and date, so screen readers get the same information.
+    // oldest on the left. Hovering, tapping, or using the arrow keys on the
+    // chart shows the date and value of each point. The chart also has a text
+    // label listing every reading, so screen readers get the same information.
     function renderChart(title, chart) {
       var points = chart.readings.slice().reverse().map(function (obs) {
         return { value: chart.value(obs), date: observationDate(obs) };
@@ -718,6 +860,7 @@
       var x = function (i) { return left + (points.length === 1 ? 0 : i * (W - left - right) / (points.length - 1)); };
       var y = function (v) { return top + (max - v) * (H - top - bottom) / (max - min); };
       var fmt = function (v) { return chart.decimals ? v.toFixed(chart.decimals) : String(Math.round(v)); };
+      var dot = points.length > 12 ? 2 : 2.5;
 
       var svg = '<rect x="' + left + '" y="' + top + '" width="' + (W - left - right) + '" height="' + (H - top - bottom) + '" fill="#eef5f6"/>';
       svg += '<text x="' + (left - 4) + '" y="' + (top + 8) + '" text-anchor="end" font-size="10" fill="#55606a">' + fmt(max) + '</text>';
@@ -730,16 +873,63 @@
       svg += '<polyline fill="none" stroke="#0b5f6b" stroke-width="2" points="' +
         points.map(function (p, i) { return x(i).toFixed(1) + "," + y(p.value).toFixed(1); }).join(" ") + '"/>';
       points.forEach(function (p, i) {
-        svg += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p.value).toFixed(1) + '" r="' + (i === points.length - 1 ? 4 : 2.5) + '" fill="#0b5f6b"/>';
+        svg += '<circle class="pt" cx="' + x(i).toFixed(1) + '" cy="' + y(p.value).toFixed(1) + '" r="' + (i === points.length - 1 ? 4 : dot) + '" fill="#0b5f6b"/>';
       });
+      svg += '<circle class="hl" r="6" fill="none" stroke="#0b5f6b" stroke-width="2" visibility="hidden"/>';
       svg += '<text x="' + left + '" y="' + (H - 6) + '" font-size="10" fill="#55606a">' + shortDate(points[0].date) + '</text>';
       svg += '<text x="' + (W - right) + '" y="' + (H - 6) + '" text-anchor="end" font-size="10" fill="#55606a">' + shortDate(points[points.length - 1].date) + '</text>';
 
       var label = title + ", last " + points.length + " readings: " + points.map(function (p) {
         return formatDate(p.date) + " " + fmt(p.value) + " " + chart.unit;
-      }).join("; ") + ".";
+      }).join("; ") + ". Use the left and right arrow keys to step through the readings.";
       var wrap = el("div", "chart");
-      wrap.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + label.replace(/"/g, "&quot;") + '">' + svg + '</svg>';
+      wrap.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" tabindex="0" aria-label="' + label.replace(/"/g, "&quot;") + '">' + svg + '</svg>';
+      var svgNode = wrap.firstChild;
+      var ring = svgNode.querySelector(".hl");
+      var tip = el("div", "tip");
+      tip.hidden = true;
+      tip.setAttribute("aria-live", "polite");
+      wrap.appendChild(tip);
+      var selected = -1;
+
+      function show(i) {
+        selected = Math.max(0, Math.min(points.length - 1, i));
+        var p = points[selected];
+        ring.setAttribute("cx", x(selected));
+        ring.setAttribute("cy", y(p.value));
+        ring.setAttribute("visibility", "visible");
+        var box = svgNode.getBoundingClientRect();
+        var scale = box.width / W;
+        tip.textContent = formatDate(p.date) + " \u00B7 " + fmt(p.value) + " " + chart.unit;
+        tip.style.left = Math.min(Math.max(x(selected) * scale, 60), box.width - 60) + "px";
+        tip.style.top = (y(p.value) * scale - 8) + "px";
+        tip.hidden = false;
+      }
+      function hide() {
+        selected = -1;
+        ring.setAttribute("visibility", "hidden");
+        tip.hidden = true;
+      }
+      function nearest(event) {
+        var box = svgNode.getBoundingClientRect();
+        var px = (event.clientX - box.left) * W / box.width;
+        var best = 0;
+        points.forEach(function (p, i) { if (Math.abs(x(i) - px) < Math.abs(x(best) - px)) best = i; });
+        return best;
+      }
+      svgNode.addEventListener("pointermove", function (event) { show(nearest(event)); });
+      svgNode.addEventListener("pointerdown", function (event) { show(nearest(event)); });
+      svgNode.addEventListener("pointerleave", function (event) { if (event.pointerType === "mouse") hide(); });
+      svgNode.addEventListener("blur", hide);
+      svgNode.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+          event.preventDefault();
+          var start = selected < 0 ? points.length - 1 : selected;
+          show(start + (event.key === "ArrowRight" ? 1 : -1));
+        } else if (event.key === "Escape") {
+          hide();
+        }
+      });
       return wrap;
     }
 
@@ -824,6 +1014,193 @@
         : " The sandbox did not answer. Try reloading the page in a moment."));
       box.hidden = false;
       if (window.console) console.error(error);
+    }
+
+    // ---------- Tabs (Summary, Biometrics, Labs) ----------
+    // Clicking a tab, or using the left/right arrow keys on the tab bar,
+    // shows that section and hides the others. Printing shows all of them.
+    var TAB_NAMES = ["summary", "biometrics", "labs"];
+    function selectTab(name, focus) {
+      TAB_NAMES.forEach(function (tabName) {
+        var tab = document.getElementById("tab-" + tabName);
+        var on = tabName === name;
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+        tab.tabIndex = on ? 0 : -1;
+        document.getElementById("panel-" + tabName).classList.toggle("inactive", !on);
+        if (on && focus) tab.focus();
+      });
+    }
+    TAB_NAMES.forEach(function (name, index) {
+      var tab = document.getElementById("tab-" + name);
+      tab.addEventListener("click", function () { selectTab(name); });
+      tab.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+          event.preventDefault();
+          var next = (index + (event.key === "ArrowRight" ? 1 : TAB_NAMES.length - 1)) % TAB_NAMES.length;
+          selectTab(TAB_NAMES[next], true);
+        }
+      });
+    });
+
+    // ---------- Chart range (Last 6, Last 12, All) ----------
+    // Changes how many readings each chart and trend uses, then re-draws.
+    // Both range controls (Biometrics and Labs) stay in step.
+    Array.prototype.forEach.call(document.querySelectorAll(".range button"), function (button) {
+      button.addEventListener("click", function () {
+        var value = button.getAttribute("data-range");
+        chartCount = value === "all" ? Infinity : Number(value);
+        Array.prototype.forEach.call(document.querySelectorAll(".range button"), function (other) {
+          other.setAttribute("aria-pressed", other.getAttribute("data-range") === value ? "true" : "false");
+        });
+        if (currentResults) renderResults();
+      });
+    });
+
+    // ---------- Share with your care team (Kill the Clipboard) ----------
+    // Builds an International Patient Summary (IPS) from the data already on
+    // the page, encrypts it in the browser, hosts the encrypted file on the
+    // public SMART Health Links demo server, and shows a SMART Health Link as
+    // a QR code and a copyable link. Spec:
+    // https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html
+    document.getElementById("share-button").addEventListener("click", function () {
+      var button = document.getElementById("share-button");
+      button.disabled = true;
+      createHealthLink().catch(function (error) {
+        document.getElementById("share-status").textContent =
+          "We could not create the link right now. " + ((error && error.message) || "") + " Please try again.";
+        if (window.console) console.error(error);
+      }).then(function () { button.disabled = false; });
+    });
+
+    document.getElementById("copy-link").addEventListener("click", function () {
+      var input = document.getElementById("share-link");
+      var done = function () { document.getElementById("copy-link").textContent = "Copied"; };
+      if (navigator.clipboard) navigator.clipboard.writeText(input.value).then(done, function () { input.select(); });
+      else { input.select(); document.execCommand("copy"); done(); }
+    });
+
+    // Steps: (1) build the IPS Bundle, (2) encrypt it with a random 256-bit key
+    // (JWE, alg "dir", enc "A256GCM") using the jose library, (3) create a link
+    // on api.vaxx.link and upload the encrypted file, (4) put the manifest URL
+    // and the key into a shlink:/ payload, which goes after "#" in the viewer
+    // link so the key is never sent to a server.
+    // You should see a QR code, the link, and a "Preview" link that opens the
+    // summary in the SMART Health Links viewer.
+    async function createHealthLink() {
+      var status = document.getElementById("share-status");
+      document.getElementById("share-result").hidden = true;
+      status.textContent = "Preparing your summary…";
+      var jose = await import("https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm");
+      var bundle = ipsBundle();
+      var keyBytes = crypto.getRandomValues(new Uint8Array(32));
+      var token = await new jose.CompactEncrypt(new TextEncoder().encode(JSON.stringify(bundle)))
+        .setProtectedHeader({ alg: "dir", enc: "A256GCM", cty: "application/fhir+json" })
+        .encrypt(keyBytes);
+
+      status.textContent = "Creating your secure link…";
+      var created = await fetch("https://api.vaxx.link/api/shl", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}"
+      });
+      if (!created.ok) throw new Error("The link server answered " + created.status + ".");
+      var shl = await created.json();
+      var uploaded = await fetch("https://api.vaxx.link/api/shl/" + encodeURIComponent(shl.id) + "/file", {
+        method: "POST",
+        headers: { "content-type": "application/fhir+json", authorization: "Bearer " + shl.managementToken },
+        body: token
+      });
+      if (!uploaded.ok) throw new Error("The link server answered " + uploaded.status + ".");
+
+      var payload = {
+        url: "https://api.vaxx.link/api/shl/" + shl.id,
+        key: base64url(keyBytes),
+        label: "Nutrition Snapshot for " + formatName(currentPatient)
+      };
+      var viewer = "https://viewer.tcpdev.org/shlink.html#shlink:/" + base64url(JSON.stringify(payload));
+
+      document.getElementById("share-link").value = viewer;
+      document.getElementById("open-link").href = viewer;
+      document.getElementById("copy-link").textContent = "Copy link";
+      var holder = document.getElementById("qr");
+      holder.textContent = "";
+      new QRCode(holder, { text: viewer, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.L });
+      document.getElementById("share-result").hidden = false;
+      status.textContent = "Your link is ready. Scan the code or copy the link.";
+    }
+
+    // Builds the IPS as a FHIR document Bundle: a Composition first, then the
+    // Patient and the newest Observation for each biometric and lab. Vital
+    // signs and Results sections list those Observations. Problems,
+    // Allergies, and Medications are required IPS sections; this app does not
+    // read them, so they say "Not included in this summary" (emptyReason
+    // "unavailable"), which does not claim the patient has none.
+    function ipsBundle() {
+      var patient = JSON.parse(JSON.stringify(currentPatient));
+      patient.resourceType = "Patient";
+      var patientEntry = ipsEntry(patient);
+      var vitals = [];
+      var labs = [];
+      KEYS.forEach(function (key) {
+        var newest = latest(currentResults[key]);
+        if (!newest) return;
+        var obs = JSON.parse(JSON.stringify(newest));
+        obs.subject = { reference: patientEntry.fullUrl };
+        (key === "weight" || key === "bmi" || key === "height" ? vitals : labs).push(ipsEntry(obs));
+      });
+      var notIncluded = function (title, code) {
+        return {
+          title: title, code: loincCode(code, title),
+          emptyReason: {
+            coding: [{ system: "http://terminology.hl7.org/CodeSystem/list-empty-reason", code: "unavailable", display: "Unavailable" }],
+            text: "Not included in this summary"
+          }
+        };
+      };
+      var listSection = function (title, code, entries) {
+        return { title: title, code: loincCode(code, title), entry: entries.map(function (item) { return { reference: item.fullUrl }; }) };
+      };
+      var sections = [
+        notIncluded("Problems", "11450-4"),
+        notIncluded("Allergies and intolerances", "48765-2"),
+        notIncluded("Medications", "10160-0")
+      ];
+      if (vitals.length) sections.push(listSection("Vital signs", "8716-3", vitals));
+      if (labs.length) sections.push(listSection("Results", "30954-2", labs));
+
+      var composition = ipsEntry({
+        resourceType: "Composition",
+        status: "final",
+        type: loincCode("60591-5", "Patient summary Document"),
+        subject: { reference: patientEntry.fullUrl },
+        date: new Date().toISOString(),
+        author: [{ display: "Nutrition Snapshot (patient-shared)" }],
+        title: "Nutrition Snapshot: International Patient Summary",
+        section: sections
+      });
+      return {
+        resourceType: "Bundle",
+        type: "document",
+        timestamp: new Date().toISOString(),
+        entry: [composition, patientEntry].concat(vitals, labs)
+      };
+    }
+
+    function ipsEntry(resource) {
+      var id = crypto.randomUUID();
+      resource.id = id;
+      return { fullUrl: "urn:uuid:" + id, resource: resource };
+    }
+
+    function loincCode(code, display) {
+      return { coding: [{ system: LOINC, code: code, display: display }] };
+    }
+
+    function base64url(value) {
+      var bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
+      var binary = "";
+      bytes.forEach(function (byte) { binary += String.fromCharCode(byte); });
+      return btoa(binary).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_");
     }
 
     // Print button: opens the browser's print window (choose "Save as PDF"
