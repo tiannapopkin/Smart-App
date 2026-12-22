@@ -19,8 +19,15 @@ No settings, accounts, or passwords are needed. The sandbox and all configuratio
 
 1. Open **https://tiannapopkin.github.io/Smart-App/launch.html**.
 2. The page shows "Starting patient sign-in…" and sends the browser to the **SMART Health IT R4 sandbox** (`launch.smarthealthit.org`). The launch mode is **patient standalone launch**.
-3. At the sandbox's patient list, **choose a patient** and continue. If the sandbox asks you to approve access, approve it.
-   - **Recommended demo patients** (they have nutrition results with trends): **Ervin Cummings**, **Emory McKenzie**, **Kyla Zulauf**, **Eura Treutel**. Type the name in the sandbox's search box to find them.
+3. On the sandbox's **Patient Login** page, choose a patient from the list. Leave the password box empty, since the sandbox accepts any password. Click **Login**, then click **Approve** on the "Authorize App Launch" page.
+   - The list offers four synthetic demo patients, chosen so every display state can be seen:
+
+     | Patient | What you will see |
+     | --- | --- |
+     | **Mr. Ervin Cummings** | Full nutrition record with weight and albumin trends (start here) |
+     | **Mr. Bret Abdul Hayes** | Partial record: one albumin result, so no albumin trend |
+     | **Mr. Abdul Koepp** | Albumin shows "Not recorded" |
+     | **Ada Lovelace** | No nutrition results, so the "No nutrition results to show yet" message |
 4. The sandbox returns the browser to `index.html`. A short "Loading your record…" message appears.
 5. **A successful launch shows:**
    - The title "Nutrition Snapshot for *[patient name]*" with the patient's initials in a circle.
@@ -32,7 +39,7 @@ No settings, accounts, or passwords are needed. The sandbox and all configuratio
    - **Print or save summary** and **A+ Larger text** buttons.
 6. To try another patient, click **Sign out** at the bottom, then open `launch.html` again.
 
-If a patient shows "No nutrition results to show yet", that synthetic patient has no matching observations. Sign out and choose one of the recommended patients.
+"No nutrition results to show yet" (Ada Lovelace) is expected. It shows how the app handles a patient with no matching observations.
 
 ---
 
@@ -91,7 +98,7 @@ If a patient shows "No nutrition results to show yet", that synthetic patient ha
 
 | Component | Value in this app | Where |
 | --- | --- | --- |
-| **Launch type** | **Standalone patient launch.** The patient starts at `launch.html`, not inside an EHR. The sandbox has the patient choose a record during sign-in (`launch/patient` scope) and returns that patient's ID as launch context with the access token. | `launch.html` |
+| **Launch type** | **Standalone patient launch.** The patient starts at `launch.html`, not inside an EHR. The sandbox has the patient choose a record during sign-in (`launch/patient` scope) and returns that patient's ID as launch context with the access token. The sandbox launch options (`launchOptions` in `launch.html`) limit the sign-in list to four synthetic demo patients. | `launch.html` |
 | **FHIR server base URL (iss)** | `https://launch.smarthealthit.org/v/r4/sim/<encoded options>/fhir`. The encoded part tells the sandbox simulator to run a patient standalone launch. `fhirclient` reads the server's **`.well-known/smart-configuration`** to discover its authorization and token endpoints. | `launch.html` (`sandboxIss`) |
 | **Client ID** | `my_web_app`. A public name that identifies this app to the authorization server. It is **not** a secret: anyone can see it. A **client secret** is a private password used only by confidential (server-side) apps, and this app has none. An **access token** is a short-lived key the server issues after sign-in that grants access to data. | `launch.html` |
 | **Scopes** | `launch/patient`: have the server select a patient and return that patient's context. `openid fhirUser`: identify the signed-in user. `patient/Patient.read`: read the signed-in patient's Patient record. `patient/Observation.read`: read that patient's Observations. The server can grant fewer scopes than requested. If Observation access is not granted, the results section shows a plain-language error and the identity card still shows. | `launch.html` |
