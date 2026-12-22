@@ -32,7 +32,7 @@ No settings, accounts, or passwords are needed. The sandbox and all configuratio
 5. **A successful launch shows:**
    - A portal-style top bar with **Nutrition Snapshot**, the patient's initials and name, and **Log out**.
    - A patient banner: name, sex, birth date, age, with **Print** and **A+ Larger text** buttons.
-   - A **For your next visit** card listing anything worth raising: results marked High or Low, weight or albumin going down, results over a year old, and labs with no results.
+   - A **For your next visit** card listing anything worth raising: results outside their range (worded as "Ask about your … result"), weight or albumin going down, results over a year old, and labs with no results.
    - **Biometrics** cards (Weight, BMI, Height) and **Recent labs** cards (Albumin, Hemoglobin, Glucose, Triglycerides, Potassium, BUN, Creatinine, ALT). Each card shows its value, unit, and date, plus any High/Low marker and a **ⓘ Learn more** note.
    - **Weight, Albumin, Glucose, and Triglycerides** include a small chart of up to 6 readings and a one-line trend. Other labs show the previous result.
    - Labs with no results are listed by name under "No results on file for: …".

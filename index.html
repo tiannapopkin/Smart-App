@@ -435,7 +435,8 @@
 
     // "For your next visit" card. Built only from the cards already on the
     // page (no extra requests). Lists, in plain language:
-    //   - every result marked High or Low, with its value and date
+    //   - every result outside its range, worded as "Ask about your … result"
+    //     (the card itself carries the High/Low marker)
     //   - weight or albumin that has gone down
     //   - when the newest result is over a year old
     //   - labs with no results on file
@@ -444,7 +445,7 @@
       var items = [];
       cards.forEach(function (card) {
         if (card.flag) {
-          items.push(card.title + " was " + card.flag.toLowerCase() + ": " + card.big
+          items.push("Ask about your " + inSentence(card.title) + " result: " + card.big
             + (card.unit ? " " + card.unit : "") + " on " + formatDate(card.date) + ".");
         }
       });
@@ -468,6 +469,12 @@
       list.textContent = "";
       items.forEach(function (text) { list.appendChild(el("li", null, text)); });
       document.getElementById("visit-summary").hidden = false;
+    }
+
+    // Lowercases a card title for use mid-sentence ("Hemoglobin" ->
+    // "hemoglobin") but keeps abbreviations as written ("BUN", "ALT", "BMI").
+    function inSentence(title) {
+      return /^[A-Z][a-z]/.test(title) ? title.charAt(0).toLowerCase() + title.slice(1) : title;
     }
 
     // True when a result date is more than 12 months before today.
