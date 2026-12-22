@@ -1,6 +1,6 @@
-# SMART Patient App: appointment-ready health summary
+# Nutrition Snapshot: a SMART on FHIR app for patients on nutrition support
 
-A patient-facing SMART on FHIR app that helps a patient **prepare for a doctor's appointment**. After the patient signs in, the app shows who they are, their most recent height, blood pressure, and cholesterol results in plain language, flags results that are out of range, shows their recent blood pressure trend, and lets them print or save a one-page summary to bring to the visit.
+**Nutrition Snapshot** helps **patients receiving nutrition support** (for example home parenteral nutrition, IDPN during dialysis, or tube feeding) see whether their nutrition is on track. After the patient signs in, the app brings their latest **weight, height, BMI, albumin, and hemoglobin** together on one page in plain language. It also shows **weight and albumin trends**, flags results that are out of range, and lets the patient print or save a summary to bring to their dietitian or care team.
 
 Built for the HL7 **Break the Code** Fall 2026 credential. Static files only (HTML, CSS, JavaScript), hosted on GitHub Pages, using the [`fhirclient`](https://github.com/smart-on-fhir/client-js) library (v3.0.1). **All data is synthetic.**
 
@@ -19,36 +19,47 @@ No settings, accounts, or passwords are needed. The sandbox and all configuratio
 
 1. Open **https://tiannapopkin.github.io/Smart-App/launch.html**.
 2. The page shows "Starting patient sign-in…" and sends the browser to the **SMART Health IT R4 sandbox** (`launch.smarthealthit.org`). The launch mode is **patient standalone launch**.
-3. At the sandbox, **select a patient** from the list and continue. If the sandbox asks you to approve access, approve it.
+3. At the sandbox's patient list, **choose a patient** and continue. If the sandbox asks you to approve access, approve it.
+   - **Recommended demo patients** (they have nutrition results with trends): **Ervin Cummings**, **Emory McKenzie**, **Kyla Zulauf**, **Eura Treutel**. Type the name in the sandbox's search box to find them.
 4. The sandbox returns the browser to `index.html`. A short "Loading your record…" message appears.
 5. **A successful launch shows:**
-   - The title "Health record for *[patient name]*" with the patient's initials in a circle.
+   - The title "Nutrition Snapshot for *[patient name]*" with the patient's initials in a circle.
+   - A "Test data only" notice.
    - An **About you** card: name, gender, birth date, age.
-   - A **Recent results** table: Height, Blood pressure, HDL cholesterol, LDL cholesterol, each with its value, unit, and date, or "Not recorded".
-   - A **Blood pressure: last 3 readings** table when the patient has 2 or more readings.
+   - A **Your nutrition results** table: Weight, Height, BMI, Albumin, Hemoglobin. Each shows its value, unit, and date, or "Not recorded".
+   - **Weight: last 3 readings** and **Albumin: last 3 results**, each with a one-line trend (shown when the patient has 2 or more).
+   - A **What these results mean** card.
    - **Print or save summary** and **A+ Larger text** buttons.
 6. To try another patient, click **Sign out** at the bottom, then open `launch.html` again.
 
-If a patient shows "No recent results to show yet", that synthetic patient has no matching observations. Sign out and choose a different patient.
+If a patient shows "No nutrition results to show yet", that synthetic patient has no matching observations. Sign out and choose one of the recommended patients.
 
 ---
 
 ## Requirement 1: Working app and clear purpose
 
-- **Who it is for:** patients.
-- **Problem:** patients are often asked about their recent measurements at appointments and don't remember them, or can't read the raw values in a health record.
-- **What the user can do:** see their latest height, blood pressure, HDL, and LDL in plain language. They can spot results marked High or Low, see whether their blood pressure has gone up or down, and print or save a summary for their appointment. They can also make the text larger.
+- **Who it is for:** patients receiving nutrition support, and the family members who help them.
+- **Problem:** nutrition support is monitored with regular weights and lab work, but patients rarely see those numbers together or understand them. Unplanned weight loss or falling albumin can go unnoticed between visits.
+- **What the user can do:**
+  - See their latest nutrition-related measurements in one place, in plain language.
+  - See whether their weight and albumin are going up or down.
+  - Notice results marked High or Low.
+  - Read what each result means.
+  - Print or save a summary for their dietitian, home infusion pharmacist, or doctor.
 
 **What I added beyond the starter app.** The starter signed in and showed the Patient record only. I added:
 
 | Feature | What it does |
 | --- | --- |
-| Recent results | Reads Observations for height, blood pressure, HDL, and LDL and shows the most recent of each |
+| Nutrition results | Reads Observations for weight, height, BMI, albumin, and hemoglobin and shows the newest of each |
+| Weight trend | Last 3 weights, plus pounds and percent change. A drop of 5% or more suggests mentioning it to the care team |
+| Albumin trend | Last 3 albumin results and whether albumin is going up, down, or staying the same |
 | Out-of-range markers | "▲ High" / "▼ Low" labels (word + arrow, not color alone) |
-| Blood pressure history | Last 3 readings and a one-line trend ("Your top number has gone up since…") |
-| Print or save summary | Prints a clean one-page summary with the date, or saves it as a PDF |
-| Patient-friendly display | Dates like "Mar 2, 2026", height in feet and inches, "mmHg" instead of `mm[Hg]`, rounded numbers |
-| Initials badge and larger text | Portal-style header and a text-size toggle for readability |
+| BMI category | Shows the standard adult range in words (Underweight, Healthy, Overweight, Obesity) |
+| "What these results mean" | Short plain-language explanations of each result |
+| Patient-friendly display | Weight in lb and kg, height in ft/in and cm, dates like "Feb 15, 2021", sensible rounding |
+| Print or save summary | A clean one-page summary with the print date (or save as PDF) |
+| Initials badge and larger text | Portal-style header and a text-size toggle |
 | Clear empty, missing, and error states | "Not recorded", a no-results message, and plain-language errors |
 
 ## Requirement 2: FHIR data retrieval and use
@@ -60,29 +71,31 @@ If a patient shows "No recent results to show yet", that synthetic patient has n
 
 | Request | Code | Purpose |
 | --- | --- | --- |
-| `GET Patient/{id}` | `client.patient.read()` | Name, gender, birth date (age is calculated) |
-| `GET Observation?patient={id}&code=http://loinc.org\|8302-2&_sort=-date&_count=50` | `searchObservations()` | Height |
-| `GET Observation?patient={id}&code=…85354-9,55284-4,8480-6,8462-4…` | `searchObservations()` | Blood pressure panel, or separate systolic and diastolic results |
-| `GET Observation?patient={id}&code=…2085-9` | `searchObservations()` | HDL |
-| `GET Observation?patient={id}&code=…13457-7,18262-6` | `searchObservations()` | LDL (calculated or direct) |
+| `GET Patient/{id}` | `client.patient.read()` | Name, gender (used for hemoglobin guideline), birth date (age) |
+| `GET Observation?patient={id}&code=http://loinc.org\|29463-7&_sort=-date&_count=50` | `searchObservations()` | Body weight |
+| `GET Observation?patient={id}&code=…8302-2…` | `searchObservations()` | Body height |
+| `GET Observation?patient={id}&code=…39156-5…` | `searchObservations()` | BMI |
+| `GET Observation?patient={id}&code=…1751-7…` | `searchObservations()` | Albumin (serum/plasma) |
+| `GET Observation?patient={id}&code=…718-7…` | `searchObservations()` | Hemoglobin |
 
 **How the resources relate.** Every Observation points to its patient through `Observation.subject`. The app uses `client.patient.id`, the patient chosen during SMART sign-in, as the `patient` search parameter. It never uses a hardcoded ID, so it only gets the signed-in patient's results.
 
 **How the app uses the responses:**
-- It finds the right test by its LOINC code in `Observation.code.coding`.
-- It picks the most recent result by `effectiveDateTime`, then `effectivePeriod.start`, then `issued` (`latest()`).
-- It reads `valueQuantity.value` and `.unit`. For blood pressure it reads systolic (8480-6) and diastolic (8462-4) from `Observation.component` (`bloodPressureRow()`, `bloodPressureReadings()`).
-- It reads `Observation.interpretation` and `Observation.referenceRange` for the High/Low markers (`rangeFlag()`).
+- It finds each result by its LOINC code in `Observation.code.coding`.
+- It picks the newest result by `effectiveDateTime`, then `effectivePeriod.start`, then `issued` (`latest()`).
+- It reads `valueQuantity.value` and `.unit`, converting kg to lb and cm to ft/in for display only.
+- For trends, it takes the 3 newest dated results (`lastReadings()`) and compares the newest with the oldest (`showWeightHistory()`, `showAlbuminHistory()`).
+- It reads `Observation.interpretation` and `Observation.referenceRange` for the High/Low markers (`rangeFlag()`). It reads `Patient.gender` for the hemoglobin guideline.
 
 ## Requirement 3: SMART workflow and settings
 
 | Component | Value in this app | Where |
 | --- | --- | --- |
-| **Launch type** | **Standalone patient launch.** The patient starts at `launch.html`, not inside an EHR. The sandbox picks the patient during sign-in (`launch/patient` scope) and returns the patient ID as launch context with the token. | `launch.html` |
+| **Launch type** | **Standalone patient launch.** The patient starts at `launch.html`, not inside an EHR. The sandbox has the patient choose a record during sign-in (`launch/patient` scope) and returns that patient's ID as launch context with the access token. | `launch.html` |
 | **FHIR server base URL (iss)** | `https://launch.smarthealthit.org/v/r4/sim/<encoded options>/fhir`. The encoded part tells the sandbox simulator to run a patient standalone launch. `fhirclient` reads the server's **`.well-known/smart-configuration`** to discover its authorization and token endpoints. | `launch.html` (`sandboxIss`) |
-| **Client ID** | `my_web_app`. A public name that identifies this app to the authorization server. It is **not** a secret: anyone can see it. A **client secret** is a private password for confidential (server-side) apps, and this app has none. An **access token** is a short-lived key issued after sign-in that grants access to data. | `launch.html` |
-| **Scopes** | `launch/patient`: ask the server to select a patient and return that patient's context. `openid fhirUser`: identify the signed-in user. `patient/Patient.read`: read the signed-in patient's Patient record. `patient/Observation.read`: read that patient's Observations. The server can grant fewer scopes than requested. If Observation access is not granted, the results section shows a plain-language error and the identity card still shows. | `launch.html` |
-| **Redirect URI** | `index.html`, which `fhirclient` turns into `https://tiannapopkin.github.io/Smart-App/index.html`. After sign-in the browser returns here with an authorization code. It must match the app's registered redirect URI so the server never sends a code to an unknown site. The SMART Health IT sandbox accepts any redirect URI for testing. | `launch.html` |
+| **Client ID** | `my_web_app`. A public name that identifies this app to the authorization server. It is **not** a secret: anyone can see it. A **client secret** is a private password used only by confidential (server-side) apps, and this app has none. An **access token** is a short-lived key the server issues after sign-in that grants access to data. | `launch.html` |
+| **Scopes** | `launch/patient`: have the server select a patient and return that patient's context. `openid fhirUser`: identify the signed-in user. `patient/Patient.read`: read the signed-in patient's Patient record. `patient/Observation.read`: read that patient's Observations. The server can grant fewer scopes than requested. If Observation access is not granted, the results section shows a plain-language error and the identity card still shows. | `launch.html` |
+| **Redirect URI** | `index.html`, which `fhirclient` resolves to `https://tiannapopkin.github.io/Smart-App/index.html`. After sign-in the browser returns here with an authorization code. It must match the app's registered redirect URI so the server never sends a code to an unknown site. The SMART Health IT sandbox accepts any redirect URI for testing. | `launch.html` |
 | **Starting authorization** | `FHIR.oauth2.authorize({ clientId, scope, redirectUri, iss })` discovers the server's endpoints, saves the launch state in `sessionStorage`, and redirects the browser to the sandbox's authorization endpoint. | `launch.html` |
 | **Completing authorization** | `FHIR.oauth2.ready()` runs when the browser returns to `index.html`. It reads the `code` and `state` from the URL and exchanges the code at the token endpoint for an **access token** plus the patient ID. It returns a `client` that adds `Authorization: Bearer <token>` to every FHIR request (`client.patient.read()`, `client.request("Observation?…")`). | `index.html` |
 
@@ -90,21 +103,28 @@ If a patient shows "No recent results to show yet", that synthetic patient has n
 
 ## Requirement 4: Accurate and understandable information
 
-- **Presentation:** identity first, then results. Each result shows the number and unit together with its date, in patient-friendly labels and formats. High/Low markers use a word and an arrow, so they don't rely on color alone. The layout works at phone width and in print.
-- **Missing data:** a missing value shows **"Not recorded"**. A missing date shows "No date". A missing name shows "Name not recorded". FHIR `name` is treated as a list that may be empty. If the patient has no matching observations, the app says so instead of showing an empty table. A failed request shows a plain-language error, and the patient's identity stays on screen.
-- **Not recorded ≠ normal.** A missing result is never shown as normal or zero. The page states that it does **not** show conditions, medicines, or allergies, so their absence does not mean the patient has none.
-- **How markers are decided:** the lab's own interpretation (H/L) comes first, then the result's reference range, then general adult guidelines (blood pressure ≥130/80; LDL ≥160 mg/dL; HDL <40 mg/dL, or <50 mg/dL for women). An on-page note explains this and tells the patient to ask their care team what results mean.
+- **Presentation:** identity first, then results, trends, and explanations. Each result shows the number and unit together with its date. High/Low markers use a word and an arrow, so they don't rely on color alone. The layout works at phone width and in print.
+- **Missing data:** a missing value shows **"Not recorded"**. A missing date shows "No date". A missing name shows "Name not recorded". FHIR `name` is treated as a list that may be empty. Trend sections only appear when there are at least 2 readings. If the patient has no matching observations, the app says so instead of showing an empty table. A failed request shows a plain-language error, and the patient's identity stays on screen.
+- **Not recorded ≠ normal:** a missing result is never shown as normal or zero. The page states that it does **not** show conditions, medicines, allergies, or nutrition orders, so their absence does not mean the patient has none.
+- **How markers are decided:** the lab's own interpretation (H/L) comes first, then the result's reference range, then general adult guidelines:
+  - Albumin below 3.5 g/dL is Low.
+  - BMI below 18.5 is Low.
+  - Hemoglobin outside 13.5–17.5 g/dL (men) or 12.0–15.5 g/dL (women) is Low or High.
+
+  An on-page note explains this and tells the patient to ask their care team what results mean. The "What these results mean" card notes that albumin can also be low for reasons other than nutrition.
+- **Dates matter:** every result shows its own date, because synthetic records can be years old.
 
 ## Requirement 5: Responsible development
 
 - **Synthetic data:** the app only connects to the SMART Health IT sandbox, which holds made-up patients. A "Test data only" notice appears on the page. No real patient data was used anywhere.
 - **Secret protection:** this is a public client with **no client secret**, and the client ID is public by design. Access tokens are created at runtime, kept only in the browser's `sessionStorage` by `fhirclient`, and cleared on **Sign out**. No tokens, passwords, or keys are committed to this repository or shown in the recording.
 - **Limitations:**
-  - Shows only 4 measurements and reads only Patient and Observation (no conditions, medications, allergies, or immunizations).
-  - Uses only the latest result per measurement, plus the last 3 blood pressure readings. Searches are capped at 50 results each.
-  - Guideline-based markers are general adult values and don't account for age, pregnancy, or personal targets. They are not medical advice.
+  - Shows 5 measurements and reads only Patient and Observation. It does not show nutrition orders (for example the TPN formula), conditions, medications, or allergies.
+  - Trends use only the 3 newest results. Searches are capped at 50 results each.
+  - Guideline markers are general adult values. They don't account for age, kidney disease, fluid status, or personal targets, and they are not medical advice.
+  - Albumin is an imperfect nutrition marker, since illness and inflammation also lower it. The app says so.
   - Works with the SMART Health IT sandbox only. A real EHR would need its own client registration and redirect URI.
-  - Read-only, with no saving or sharing inside the app (printing or saving a PDF is the browser's own feature).
+  - Read-only, with no saving or sharing inside the app (print/PDF is the browser's own feature).
 
 ## Requirement 6: "Kill the Clipboard" feature
 
@@ -117,7 +137,7 @@ Not applicable.
 | File | Purpose |
 | --- | --- |
 | `launch.html` | Starts the standalone SMART launch with `FHIR.oauth2.authorize()` |
-| `index.html` | Redirect target. Completes sign-in with `FHIR.oauth2.ready()`, reads Patient and Observation, shows the record |
+| `index.html` | Redirect target. Completes sign-in with `FHIR.oauth2.ready()`, reads Patient and Observation, shows the Nutrition Snapshot |
 | `health.html` | Static hosting check |
 | `launch/launch.html` | Starter-app patient-picker page; not used by this app's main flow |
 | `prompts/observations-and-ui.md` | Course prompt used to start the Observation work |
@@ -125,4 +145,4 @@ Not applicable.
 
 ## How this was built
 
-I started from the Break the Code starter app and used AI-assisted coding ("vibe coding") with the course prompt, then directed further changes myself: plain-language labels, out-of-range markers, blood pressure history, a print summary, the initials badge, larger text, and the README. I reviewed and tested each change with synthetic patients.
+I started from the Break the Code starter app and used AI-assisted coding ("vibe coding") with the course prompt. I then directed the changes myself. I chose the nutrition-support focus based on my work with parenteral nutrition patients, picked the measurements and trends, and shaped the plain-language wording. I reviewed and tested each change with synthetic patients, and checked which sandbox patients have nutrition data.

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My health record | SMART Patient App</title>
+  <title>Nutrition Snapshot</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <style>
     :root {
@@ -91,6 +91,8 @@
     .trend { margin: 0 0 0.5rem; color: var(--muted); }
 
     .demo-notice { margin: 0 0 1.5rem; padding: 0.6rem 0.9rem; border: 1px solid var(--border); border-left: 6px solid var(--link); border-radius: 6px; background: var(--surface); font-size: 0.95rem; }
+    .glossary dt { font-weight: 600; margin-top: 0.6rem; }
+    .glossary dd { margin: 0.1rem 0 0; }
     .print-only { display: none; }
 
     @media print {
@@ -118,12 +120,12 @@
   <main>
     <header class="page-header">
       <div id="avatar" class="avatar" aria-hidden="true" hidden></div>
-      <h1 id="page-title">My health record</h1>
+      <h1 id="page-title">Nutrition Snapshot</h1>
     </header>
 
     <section id="signed-out" aria-labelledby="signed-out-heading">
       <h2 id="signed-out-heading">Sign in to see your record</h2>
-      <p>Sign in as the patient. This app then shows who you are and your most recent height, blood pressure, and cholesterol results from the sandbox record.</p>
+      <p>Nutrition Snapshot helps patients on nutrition support see whether their nutrition is on track. Sign in as the patient to see your latest weight, BMI, albumin, and hemoglobin, with trends you can bring to your next visit.</p>
       <ul>
         <li><a href="./launch.html">Sign in</a></li>
         <li><a href="./health.html">Health check</a></li>
@@ -155,10 +157,10 @@
       </section>
 
       <section aria-labelledby="results-heading">
-        <h2 id="results-heading">Recent results</h2>
+        <h2 id="results-heading">Your nutrition results</h2>
         <p id="results-status" class="status" role="status">Loading your results…</p>
         <div id="results-error" class="error" role="alert" hidden></div>
-        <p id="results-empty" hidden>No recent results to show yet. Your height, blood pressure, and cholesterol results will appear here once they are recorded.</p>
+        <p id="results-empty" hidden>No nutrition results to show yet. Your weight, height, BMI, albumin, and hemoglobin will appear here once they are recorded.</p>
         <table id="results-table" hidden>
           <caption>Most recent value for each measurement</caption>
           <thead>
@@ -170,20 +172,37 @@
           </thead>
           <tbody id="results-body"></tbody>
         </table>
-        <div id="bp-history" class="history" hidden>
-          <h3 id="bp-history-heading">Blood pressure: last 3 readings</h3>
-          <p id="bp-trend" class="trend"></p>
-          <table aria-labelledby="bp-history-heading">
-            <thead>
-              <tr>
-                <th scope="col">Date</th>
-                <th scope="col">Reading</th>
-              </tr>
-            </thead>
-            <tbody id="bp-history-body"></tbody>
+        <div id="weight-history" class="history" hidden>
+          <h3 id="weight-history-heading">Weight: last 3 readings</h3>
+          <p id="weight-trend" class="trend"></p>
+          <table aria-labelledby="weight-history-heading">
+            <thead><tr><th scope="col">Date</th><th scope="col">Weight</th></tr></thead>
+            <tbody id="weight-history-body"></tbody>
           </table>
         </div>
-        <p id="results-note" class="note" hidden>These results are for your information. A “High” or “Low” marker uses the range from your record, or general adult guidelines when your record has none. This page only shows height, blood pressure, and cholesterol. It does not show conditions, medicines, or allergies, so their absence here does not mean you have none. Ask your care team what your results mean for you.</p>
+        <div id="albumin-history" class="history" hidden>
+          <h3 id="albumin-history-heading">Albumin: last 3 results</h3>
+          <p id="albumin-trend" class="trend"></p>
+          <table aria-labelledby="albumin-history-heading">
+            <thead><tr><th scope="col">Date</th><th scope="col">Albumin</th></tr></thead>
+            <tbody id="albumin-history-body"></tbody>
+          </table>
+        </div>
+        <p id="results-note" class="note" hidden>These results are for your information. A “High” or “Low” marker uses the range from your record, or general adult guidelines when your record has none. This page only shows weight, height, BMI, albumin, and hemoglobin. It does not show conditions, medicines, allergies, or your nutrition orders, so their absence here does not mean you have none. Ask your care team what your results mean for you.</p>
+      </section>
+
+      <section id="glossary" class="card" aria-labelledby="glossary-heading" hidden>
+        <h2 id="glossary-heading">What these results mean</h2>
+        <dl class="glossary">
+          <dt>Weight</dt>
+          <dd>Unplanned weight loss can be an early sign that you are not getting enough nutrition.</dd>
+          <dt>BMI</dt>
+          <dd>Body mass index compares your weight to your height. It is a rough guide and does not measure muscle or fluid.</dd>
+          <dt>Albumin</dt>
+          <dd>A protein made by your liver. Low levels can be linked to poor nutrition, but also to illness, inflammation, or fluid changes.</dd>
+          <dt>Hemoglobin</dt>
+          <dd>The part of your red blood cells that carries oxygen. Low levels (anemia) can be linked to low iron, B12, or folate.</dd>
+        </dl>
       </section>
 
       <p class="actions"><a href="./" id="sign-out">Sign out</a></p>
@@ -193,16 +212,15 @@
   </main>
   <script>
     var LOINC = "http://loinc.org";
+    // LOINC codes for the five nutrition results this app shows.
     var CODES = {
-      height: "8302-2",
-      // Either blood pressure panel code counts: 85354-9 or 55284-4.
-      bpPanels: ["85354-9", "55284-4"],
-      systolic: "8480-6",
-      diastolic: "8462-4",
-      hdl: "2085-9",
-      // Either LDL code counts: 13457-7 (calculated) or 18262-6 (direct).
-      ldl: ["13457-7", "18262-6"]
+      weight: "29463-7",      // Body weight
+      height: "8302-2",       // Body height
+      bmi: "39156-5",         // Body mass index (BMI)
+      albumin: "1751-7",      // Albumin in blood (serum or plasma)
+      hemoglobin: "718-7"     // Hemoglobin in blood
     };
+    var KEYS = ["weight", "height", "bmi", "albumin", "hemoglobin"];
 
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
@@ -248,7 +266,7 @@
       document.getElementById("signed-out").hidden = true;
       document.getElementById("record").hidden = false;
       document.getElementById("page-title").textContent =
-        name === "Name not recorded" ? "My health record" : "Health record for " + name;
+        name === "Name not recorded" ? "Nutrition Snapshot" : "Nutrition Snapshot for " + name;
       document.getElementById("patient-name").textContent = name;
       var initials = initialsOf(name);
       var avatar = document.getElementById("avatar");
@@ -260,31 +278,24 @@
       document.getElementById("patient-age").textContent = formatAge(patient.birthDate);
     }
 
-    // Requests this patient's observations for the four rows, one search per
-    // row, using the patient id from the signed-in client (never a fixed id):
-    //   GET Observation?patient=<id>&code=http://loinc.org|<code>,...&_sort=-date
-    // Blood pressure asks for both panel codes (85354-9, 55284-4) plus the
-    // separate systolic and diastolic codes. LDL asks for 13457-7 and 18262-6.
-    // After the searches, it prints one line to the browser console with how
-    // many results came back for each code. A 0 for every code means this
-    // patient has no data; a 0 for one code only may mean the server uses a
-    // different code.
-    // You should see the results table, the "no matching observations"
-    // message, or a plain-language error. The identity card stays either way.
-    // Nothing new appears on the page from the console line.
+    // Requests this patient's nutrition results, one search per result, using
+    // the patient id from the signed-in client (never a fixed id):
+    //   GET Observation?patient=<id>&code=http://loinc.org|<code>&_sort=-date
+    // for weight (29463-7), height (8302-2), BMI (39156-5), albumin (1751-7)
+    // and hemoglobin (718-7). It prints one line to the browser console with
+    // how many results came back for each code.
+    // You should see the results table, the "no results" message, or a
+    // plain-language error. The identity card stays either way.
     function loadResults(client) {
       var patientId = client.patient.id;
-      var searches = [
-        [CODES.height],
-        CODES.bpPanels.concat([CODES.systolic, CODES.diastolic]),
-        [CODES.hdl],
-        CODES.ldl
-      ];
+      var searches = KEYS.map(function (key) { return [CODES[key]]; });
       return Promise.all(searches.map(function (codes) {
         return searchObservations(client, patientId, codes);
       })).then(function (lists) {
         console.log("Observation results per LOINC code:", countByCode(searches, lists));
-        showResults({ height: lists[0], bloodPressure: lists[1], hdl: lists[2], ldl: lists[3] });
+        var results = {};
+        KEYS.forEach(function (key, index) { results[key] = lists[index]; });
+        showResults(results);
       }, function (error) {
         showResultsError(error);
       });
@@ -319,25 +330,25 @@
       });
     }
 
-    // Builds the four result rows. Reads valueQuantity for Height, HDL and LDL,
-    // and the systolic/diastolic values for Blood pressure.
-    // The student should see one row each for Height, Blood pressure, HDL and
-    // LDL, with "Not recorded" in any row that has no value. If the sandbox
-    // returned no matching observations at all, they see the empty message.
+    // Builds the five result rows from the newest Observation for each code.
+    // The student should see Weight, Height, BMI, Albumin and Hemoglobin, with
+    // "Not recorded" in any row that has no value. If the sandbox returned
+    // nothing at all, they see the "no results" message instead.
     function showResults(results) {
       document.getElementById("results-status").hidden = true;
-      var total = results.height.length + results.bloodPressure.length + results.hdl.length + results.ldl.length;
+      var total = KEYS.reduce(function (sum, key) { return sum + results[key].length; }, 0);
       if (!total) {
         document.getElementById("results-empty").hidden = false;
         return;
       }
 
+      var newestOf = function (key) { return latest(withCode(results[key], CODES[key])); };
       var rows = [
-        heightRow(latest(withCode(results.height, CODES.height))),
-        bloodPressureRow(results.bloodPressure),
-        quantityRow("HDL cholesterol", latest(withCode(results.hdl, CODES.hdl)), hdlGuideline()),
-        // Either LDL code counts; the newest of the two is shown.
-        quantityRow("LDL cholesterol", latest(withCode(results.ldl, CODES.ldl)), { high: 160 })
+        weightRow(newestOf("weight")),
+        heightRow(newestOf("height")),
+        bmiRow(newestOf("bmi")),
+        quantityRow("Albumin", newestOf("albumin"), { low: 3.5 }, 1),
+        quantityRow("Hemoglobin", newestOf("hemoglobin"), hemoglobinGuideline(), 1)
       ];
 
       var body = document.getElementById("results-body");
@@ -345,84 +356,73 @@
       rows.forEach(function (row) { body.appendChild(renderRow(row)); });
       document.getElementById("results-table").hidden = false;
       document.getElementById("results-note").hidden = false;
-      showBloodPressureHistory(results.bloodPressure);
+      document.getElementById("glossary").hidden = false;
+      showWeightHistory(withCode(results.weight, CODES.weight));
+      showAlbuminHistory(withCode(results.albumin, CODES.albumin));
     }
 
     // Turns one Observation into a row. Reads valueQuantity.value and
-    // valueQuantity.unit, and the result date.
-    // You should see the number rounded to a whole number with its unit, for
-    // example "176 cm" or "70 mg/dL", or "Not recorded" when the value is missing.
+    // valueQuantity.unit, and the result date. `decimals` sets how many
+    // decimal places to show (albumin and hemoglobin use 1, e.g. "3.9 g/dL").
     // The optional guideline ({ low, high }) is only used for the out-of-range
     // marker when the Observation itself has no interpretation or range.
-    function quantityRow(label, observation, guideline) {
+    function quantityRow(label, observation, guideline, decimals) {
       return {
         label: label,
         flag: observation ? rangeFlag(observation, observation.valueQuantity, guideline) : null,
-        text: formatQuantity(observation && observation.valueQuantity),
+        text: formatQuantity(observation && observation.valueQuantity, decimals),
         date: observation ? observationDate(observation) : null
       };
     }
 
-    // Builds the Height row. Reads valueQuantity like quantityRow does. When
-    // the unit is centimetres, it also shows feet and inches first, because
-    // most US patients know their height that way.
-    // You should see something like "5 ft 9 in (176 cm)", or "Not recorded".
+    // Builds the Weight row. Reads valueQuantity in kg and shows pounds first,
+    // because most US patients know their weight in pounds.
+    // You should see something like "221 lb (100 kg)", or "Not recorded".
+    function weightRow(observation) {
+      var row = quantityRow("Weight", observation);
+      var pounds = toPounds(observation && observation.valueQuantity);
+      if (pounds !== null && unitOf(observation.valueQuantity) === "kg") {
+        row.text = Math.round(pounds) + " lb (" + row.text + ")";
+      }
+      return row;
+    }
+
+    // Builds the Height row. When the unit is centimetres, it also shows feet
+    // and inches first. You should see "5 ft 9 in (176 cm)", or "Not recorded".
     function heightRow(observation) {
       var row = quantityRow("Height", observation);
       var quantity = observation && observation.valueQuantity;
       if (hasValue(quantity) && unitOf(quantity) === "cm") {
         var totalInches = Math.round(Number(quantity.value) / 2.54);
-        var feet = Math.floor(totalInches / 12);
-        var inches = totalInches % 12;
-        row.text = feet + " ft " + inches + " in (" + row.text + ")";
+        row.text = Math.floor(totalInches / 12) + " ft " + (totalInches % 12) + " in (" + row.text + ")";
       }
       return row;
     }
 
-    // Builds the Blood pressure row. Prefers the newest panel with either code
-    // (LOINC 85354-9 or 55284-4) and reads systolic (8480-6) and diastolic
-    // (8462-4) from its component list. If there is no panel, it uses the
-    // newest separate systolic and diastolic Observations instead.
-    // You should see whole numbers as "systolic/diastolic unit", for example
-    // "118/76 mmHg", or "Not recorded" if either number is missing.
-    function bloodPressureRow(observations) {
-      var panel = latest(withCode(observations, CODES.bpPanels));
-      var systolic, diastolic, date;
-      if (panel) {
-        systolic = componentQuantity(panel, CODES.systolic);
-        diastolic = componentQuantity(panel, CODES.diastolic);
-        date = observationDate(panel);
-      } else {
-        var sysObs = latest(withCode(observations, CODES.systolic));
-        var diaObs = latest(withCode(observations, CODES.diastolic));
-        systolic = sysObs && sysObs.valueQuantity;
-        diastolic = diaObs && diaObs.valueQuantity;
-        date = newest([sysObs && observationDate(sysObs), diaObs && observationDate(diaObs)]);
+    // Builds the BMI row. Reads valueQuantity (kg/m2), shows one decimal and
+    // the standard adult BMI category in words. Below 18.5 is marked Low.
+    // You should see something like "29.6 kg/m2 · Overweight range".
+    function bmiRow(observation) {
+      var row = quantityRow("BMI", observation, { low: 18.5 }, 1);
+      var quantity = observation && observation.valueQuantity;
+      if (hasValue(quantity)) {
+        var bmi = Number(quantity.value);
+        var category = bmi < 18.5 ? "Underweight range" : bmi < 25 ? "Healthy range"
+          : bmi < 30 ? "Overweight range" : "Obesity range";
+        row.text += " \u00B7 " + category;
       }
-
-      var text = "Not recorded";
-      if (hasValue(systolic) && hasValue(diastolic)) {
-        text = roundForDisplay(systolic.value) + "/" + roundForDisplay(diastolic.value);
-        var unit = unitOf(systolic) || unitOf(diastolic);
-        if (unit) text += " " + unit;
-      }
-      var flag = null;
-      if (hasValue(systolic) && hasValue(diastolic)) {
-        flag = (panel && rangeFlag(panel, null, null))
-          || rangeFlag(null, systolic, { high: 130 })
-          || rangeFlag(null, diastolic, { high: 80 });
-      }
-      return { label: "Blood pressure", text: text, date: date || null, flag: flag };
+      return row;
     }
 
-    // Reads one component (for example systolic) from a blood pressure panel.
-    // Looks in component[].code.coding[] for the LOINC code and returns that
-    // component's valueQuantity. Nothing is shown from this function directly.
-    function componentQuantity(observation, code) {
-      var match = (observation.component || []).filter(function (component) {
-        return hasCode(component.code, code);
-      })[0];
-      return match && match.valueQuantity;
+    // Converts a weight valueQuantity to pounds. Handles kg and lb; returns
+    // null for anything else. Nothing is shown from this function directly.
+    function toPounds(quantity) {
+      if (!hasValue(quantity)) return null;
+      var unit = unitOf(quantity).toLowerCase();
+      var value = Number(quantity.value);
+      if (unit === "kg") return value * 2.20462;
+      if (unit === "lb" || unit === "[lb_av]") return value;
+      return null;
     }
 
     // Decides whether a result gets a "High" or "Low" marker, in this order:
@@ -456,10 +456,12 @@
       return null;
     }
 
-    // General adult guideline for HDL in mg/dL: below 40 is low, or below 50
-    // when the patient's recorded gender is female. Reads Patient.gender.
-    function hdlGuideline() {
-      return { low: patientGender === "female" ? 50 : 40 };
+    // General adult guideline for hemoglobin in g/dL, by recorded gender:
+    // male 13.5-17.5, female 12.0-15.5, otherwise 12.0-17.5. Reads Patient.gender.
+    function hemoglobinGuideline() {
+      if (patientGender === "male") return { low: 13.5, high: 17.6 };
+      if (patientGender === "female") return { low: 12, high: 15.6 };
+      return { low: 12, high: 17.6 };
     }
 
     // Draws one table row: measurement label, result, and date.
@@ -568,23 +570,26 @@
     // spelling "mm[Hg]"; patients see the familiar "mmHg" instead.
     function unitOf(quantity) {
       var unit = (quantity && (quantity.unit || quantity.code)) || "";
-      return unit === "mm[Hg]" ? "mmHg" : unit;
+      if (unit === "mm[Hg]") return "mmHg";
+      if (unit === "kg/m2") return "kg/m\u00B2";
+      return unit;
     }
 
     // Shows valueQuantity as "number unit", with the number rounded to a
     // whole number for display only (the Observation itself is not changed).
     // You should see, for example, "176 cm" or "70 mg/dL", or "Not recorded".
-    function formatQuantity(quantity) {
+    function formatQuantity(quantity, decimals) {
       if (!hasValue(quantity)) return "Not recorded";
       var unit = unitOf(quantity);
-      return roundForDisplay(quantity.value) + (unit ? " " + unit : "");
+      return roundForDisplay(quantity.value, decimals) + (unit ? " " + unit : "");
     }
 
     // Rounds a number to the nearest whole number for display, for example
     // 175.8 becomes 176. Anything that is not a number is shown as it is.
-    function roundForDisplay(value) {
+    function roundForDisplay(value, decimals) {
       var number = Number(value);
-      return isFinite(number) ? String(Math.round(number)) : String(value);
+      if (!isFinite(number)) return String(value);
+      return decimals ? number.toFixed(decimals) : String(Math.round(number));
     }
 
     // Makes the initials for the badge from the name shown on the page, for
@@ -601,76 +606,88 @@
       return (first + last).toUpperCase();
     }
 
-    // Turns the blood pressure Observations into a list of readings, newest
-    // first. Each panel (LOINC 85354-9 or 55284-4) is one reading, using its
-    // systolic (8480-6) and diastolic (8462-4) components. If there are no
-    // panels, separate systolic and diastolic results with the same date are
-    // paired up. Readings missing either number are skipped.
-    function bloodPressureReadings(observations) {
-      var readings = [];
-      var panels = withCode(observations, CODES.bpPanels);
-      if (panels.length) {
-        panels.forEach(function (panel) {
-          readings.push({
-            systolic: componentQuantity(panel, CODES.systolic),
-            diastolic: componentQuantity(panel, CODES.diastolic),
-            date: observationDate(panel),
-            source: panel
-          });
-        });
-      } else {
-        var diastolicByDate = {};
-        withCode(observations, CODES.diastolic).forEach(function (obs) {
-          var d = observationDate(obs);
-          if (d && !diastolicByDate[d]) diastolicByDate[d] = obs.valueQuantity;
-        });
-        withCode(observations, CODES.systolic).forEach(function (obs) {
-          var d = observationDate(obs);
-          if (d && diastolicByDate[d]) {
-            readings.push({ systolic: obs.valueQuantity, diastolic: diastolicByDate[d], date: d, source: null });
-          }
-        });
-      }
-      return readings
-        .filter(function (r) { return hasValue(r.systolic) && hasValue(r.diastolic); })
-        .sort(function (a, b) { return timeOf(b.date) - timeOf(a.date); });
+    // Returns up to 3 of the newest Observations that have a value, skipping
+    // repeats with the same date. Nothing is shown from this function directly.
+    function lastReadings(observations, count) {
+      var seen = {};
+      return observations
+        .filter(function (obs) { return hasValue(obs.valueQuantity); })
+        .sort(function (a, b) { return timeOf(observationDate(b)) - timeOf(observationDate(a)); })
+        .filter(function (obs) {
+          var d = (observationDate(obs) || "").slice(0, 10);
+          if (seen[d]) return false;
+          seen[d] = true;
+          return true;
+        })
+        .slice(0, count || 3);
     }
 
-    // Shows the last 3 blood pressure readings with their dates, plus a
-    // one-line trend comparing the top (systolic) numbers of the newest and
-    // oldest of those readings. Only appears when there are at least 2.
-    // You should see a small table under Recent results and a line such as
-    // "Your top number has gone up since Sep 3, 2025." Same marker rules apply.
-    function showBloodPressureHistory(observations) {
-      var readings = bloodPressureReadings(observations).slice(0, 3);
-      if (readings.length < 2) return;
-
-      var body = document.getElementById("bp-history-body");
+    // Fills one history table (date + reading) and its trend sentence, and
+    // shows that block. Used for both weight and albumin.
+    function fillHistory(prefix, readings, formatReading, trendText) {
+      var body = document.getElementById(prefix + "-history-body");
       body.textContent = "";
-      readings.forEach(function (r) {
-        var unit = unitOf(r.systolic) || unitOf(r.diastolic);
-        var flag = (r.source && rangeFlag(r.source, null, null))
-          || rangeFlag(null, r.systolic, { high: 130 })
-          || rangeFlag(null, r.diastolic, { high: 80 });
+      readings.forEach(function (obs) {
         var row = renderRow({
-          label: r.date ? formatDate(r.date) : "No date",
-          text: roundForDisplay(r.systolic.value) + "/" + roundForDisplay(r.diastolic.value) + (unit ? " " + unit : ""),
+          label: observationDate(obs) ? formatDate(observationDate(obs)) : "No date",
+          text: formatReading(obs),
           date: null,
-          flag: flag
+          flag: null
         });
         row.removeChild(row.lastChild); // this table has no separate date column
         body.appendChild(row);
       });
+      document.getElementById(prefix + "-trend").textContent = trendText;
+      document.getElementById(prefix + "-history").hidden = false;
+    }
 
-      var newestTop = Number(readings[0].systolic.value);
+    // Weight trend: the last 3 weights and how much the newest differs from
+    // the oldest of those, in pounds and percent. Reads valueQuantity (kg).
+    // A drop of 5% or more adds a line suggesting the patient mention it,
+    // because unplanned weight loss is a common sign of poor nutrition.
+    // You should see a small table and a line such as
+    // "You have lost 6 lb (3%) since Aug 21, 2025."
+    function showWeightHistory(observations) {
+      var readings = lastReadings(observations, 3);
+      if (readings.length < 2) return;
+      var newestLb = toPounds(readings[0].valueQuantity);
       var oldest = readings[readings.length - 1];
-      var change = newestTop - Number(oldest.systolic.value);
-      var since = oldest.date ? " since " + formatDate(oldest.date) : "";
-      var trend = change >= 5 ? "Your top number has gone up" + since + "."
-        : change <= -5 ? "Your top number has gone down" + since + "."
-        : "Your readings have stayed about the same" + since + ".";
-      document.getElementById("bp-trend").textContent = trend;
-      document.getElementById("bp-history").hidden = false;
+      var oldestLb = toPounds(oldest.valueQuantity);
+      var since = observationDate(oldest) ? " since " + formatDate(observationDate(oldest)) : "";
+      var trend = "Your weight has stayed about the same" + since + ".";
+      if (newestLb !== null && oldestLb) {
+        var change = newestLb - oldestLb;
+        var percent = Math.round(Math.abs(change) / oldestLb * 100);
+        if (Math.abs(change) >= 1) {
+          trend = "You have " + (change < 0 ? "lost " : "gained ") + Math.round(Math.abs(change)) + " lb ("
+            + percent + "%)" + since + ".";
+        }
+        if (change < 0 && percent >= 5) {
+          trend += " A drop of 5% or more is worth mentioning to your care team.";
+        }
+      }
+      fillHistory("weight", readings, function (obs) {
+        var lb = toPounds(obs.valueQuantity);
+        return lb !== null ? Math.round(lb) + " lb" : formatQuantity(obs.valueQuantity);
+      }, trend);
+    }
+
+    // Albumin trend: the last 3 albumin results and whether the newest is up,
+    // down, or about the same (within 0.3 g/dL) compared with the oldest.
+    // You should see a small table and a line such as
+    // "Your albumin has gone down since May 27, 2018."
+    function showAlbuminHistory(observations) {
+      var readings = lastReadings(observations, 3);
+      if (readings.length < 2) return;
+      var oldest = readings[readings.length - 1];
+      var change = Number(readings[0].valueQuantity.value) - Number(oldest.valueQuantity.value);
+      var since = observationDate(oldest) ? " since " + formatDate(observationDate(oldest)) : "";
+      var trend = change >= 0.3 ? "Your albumin has gone up" + since + "."
+        : change <= -0.3 ? "Your albumin has gone down" + since + "."
+        : "Your albumin has stayed about the same" + since + ".";
+      fillHistory("albumin", readings, function (obs) {
+        return formatQuantity(obs.valueQuantity, 1);
+      }, trend);
     }
 
     // Print button: opens the browser's print window. Choosing "Save as PDF"
