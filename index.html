@@ -104,6 +104,23 @@
     summary { cursor: pointer; color: var(--link); width: max-content; }
     details p { margin: 0.35rem 0 0; color: var(--muted); }
 
+    .age {
+      display: inline-block; padding: 0 0.45rem; border: 1px solid #8a6d1f; border-radius: 4px;
+      color: #6b5212; background: #fdf8ea; font-size: 0.8rem; font-weight: 600; white-space: nowrap;
+    }
+    .history-table { width: 100%; border-collapse: collapse; margin-top: 0.4rem; font-size: 0.88rem; }
+    .history-table th, .history-table td { text-align: left; padding: 0.3rem 0.25rem; border-bottom: 1px solid var(--border); }
+    .history-table th { font-weight: 600; color: var(--muted); }
+    .history-table td .flag { margin-left: 0.35rem; }
+
+    .visit {
+      margin-top: 1.25rem; background: var(--card); border: 1px solid var(--border);
+      border-left: 5px solid var(--brand); border-radius: 10px; padding: 1rem 1.25rem;
+    }
+    .visit h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
+    .visit ul { margin: 0; padding-left: 1.2rem; }
+    .visit li + li { margin-top: 0.3rem; }
+
     .footnote { margin: 1.25rem 0 0; font-size: 0.85rem; color: var(--muted); }
     .footnote + .footnote { margin-top: 0.4rem; }
 
@@ -123,7 +140,7 @@
     @media print {
       body { background: #fff; font-size: 11pt; }
       .topbar { background: none; color: #000; border-bottom: 2px solid #000; }
-      .avatar, .logout, .icon-buttons, details, #signed-out, #loading { display: none !important; }
+      .avatar, .logout, .icon-buttons, details.learn, details.all, #signed-out, #loading { display: none !important; }
       .banner, .tile { border-color: #999; }
       .grid { grid-template-columns: 1fr 1fr; }
       .tile { break-inside: avoid; }
@@ -155,7 +172,7 @@
   <main>
     <section id="signed-out" class="welcome" aria-labelledby="signed-out-heading">
       <h1 id="signed-out-heading">Welcome to Nutrition Snapshot</h1>
-      <p>See your latest weight, BMI, albumin, and hemoglobin results, and how they are trending, in one place.</p>
+      <p>See your latest biometrics and the labs your nutrition team checks, and how they are trending, in one place.</p>
       <a class="button" href="./launch.html">Sign in</a>
       <a href="./health.html">Health check</a>
     </section>
@@ -186,6 +203,11 @@
       <p id="results-status" class="status" role="status">Loading results…</p>
       <div id="results-error" class="error" role="alert" hidden></div>
       <div id="results-empty" class="empty" hidden>No nutrition results on file yet. Biometrics and lab results will appear here once they are recorded.</div>
+
+      <section id="visit-summary" class="visit" aria-labelledby="visit-heading" hidden>
+        <h2 id="visit-heading">For your next visit</h2>
+        <ul id="visit-list"></ul>
+      </section>
 
       <section id="measurements" aria-labelledby="measurements-heading" hidden>
         <div class="section-head">
@@ -378,19 +400,26 @@
         return;
       }
 
+      var cards = [];
       var measurements = document.getElementById("measurements-grid");
       measurements.textContent = "";
-      measurements.appendChild(renderCard(weightCard(results.weight)));
-      measurements.appendChild(renderCard(bmiCard(results.bmi)));
-      measurements.appendChild(renderCard(heightCard(results.height)));
+      [weightCard(results.weight), bmiCard(results.bmi), heightCard(results.height)].forEach(function (card) {
+        cards.push(card);
+        measurements.appendChild(renderCard(card));
+      });
       document.getElementById("measurements").hidden = false;
 
       var labsGrid = document.getElementById("labs-grid");
       labsGrid.textContent = "";
       var missing = [];
       LABS.forEach(function (lab) {
-        if (results[lab.key].length) labsGrid.appendChild(renderCard(labCard(lab, results[lab.key])));
-        else missing.push(lab.title);
+        if (results[lab.key].length) {
+          var card = labCard(lab, results[lab.key]);
+          cards.push(card);
+          labsGrid.appendChild(renderCard(card));
+        } else {
+          missing.push(lab.title);
+        }
       });
       var missingNote = document.getElementById("labs-missing");
       if (missing.length) {
@@ -399,8 +428,67 @@
         missingNote.hidden = false;
       }
       document.getElementById("labs").hidden = false;
+      showVisitSummary(cards, missing);
       document.getElementById("results-note").hidden = false;
       document.getElementById("results-scope").hidden = false;
+    }
+
+    // "For your next visit" card. Built only from the cards already on the
+    // page (no extra requests). Lists, in plain language:
+    //   - every result marked High or Low, with its value and date
+    //   - weight or albumin that has gone down
+    //   - when the newest result is over a year old
+    //   - labs with no results on file
+    // You should see a short bulleted list, or "Nothing is flagged…".
+    function showVisitSummary(cards, missing) {
+      var items = [];
+      cards.forEach(function (card) {
+        if (card.flag) {
+          items.push(card.title + " was " + card.flag.toLowerCase() + ": " + card.big
+            + (card.unit ? " " + card.unit : "") + " on " + formatDate(card.date) + ".");
+        }
+      });
+      cards.forEach(function (card) {
+        if ((card.key === "weight" || card.key === "albumin") && card.trendDirection === "down") {
+          items.push(card.title + " has gone down since " + formatDate(card.trendSince) + ".");
+        }
+      });
+      var newestDate = cards.map(function (card) { return card.date; }).filter(Boolean)
+        .sort(function (a, b) { return timeOf(b) - timeOf(a); })[0];
+      if (newestDate && isOld(newestDate)) {
+        items.push("Your most recent results are from " + formatDate(newestDate)
+          + ", over a year ago. Ask when your next labs are due.");
+      }
+      if (missing.length) {
+        items.push("No results on file for " + missing.join(", ") + ". Ask whether these should be checked.");
+      }
+      if (!items.length) items.push("Nothing is flagged in your recent results.");
+
+      var list = document.getElementById("visit-list");
+      list.textContent = "";
+      items.forEach(function (text) { list.appendChild(el("li", null, text)); });
+      document.getElementById("visit-summary").hidden = false;
+    }
+
+    // True when a result date is more than 12 months before today.
+    function isOld(date) {
+      var then = timeOf(date);
+      if (then === -Infinity) return false;
+      var cutoff = new Date();
+      cutoff.setFullYear(cutoff.getFullYear() - 1);
+      return then < cutoff.getTime();
+    }
+
+    // Every past result for one card, newest first (one per day), as rows of
+    // date, displayed value, and High/Low marker. Used by "View all results".
+    function historyRows(card, observations) {
+      return lastReadings(observations, Infinity).map(function (obs) {
+        return {
+          date: observationDate(obs),
+          text: card.formatValue(obs.valueQuantity),
+          flag: rangeFlag(obs, obs.valueQuantity, card.guideline)
+        };
+      });
     }
 
     // Weight card. Reads valueQuantity (kg) and shows pounds as the main
@@ -427,7 +515,14 @@
         card.trend = Math.abs(change) < 1 ? "No change" + since
           : (change < 0 ? "Down " : "Up ") + Math.round(Math.abs(change)) + " lb (" + percent + "%)" + since;
         if (change < 0 && percent >= 5) card.trendFlag = "5% or more lost";
+        card.trendDirection = Math.abs(change) < 1 ? "same" : change < 0 ? "down" : "up";
+        card.trendSince = observationDate(first);
       }
+      card.formatValue = function (q) {
+        var lb = toPounds(q);
+        return lb === null ? formatQuantity(q) : Math.round(lb) + " lb";
+      };
+      card.history = historyRows(card, observations);
       return card;
     }
 
@@ -442,6 +537,7 @@
         card.extra = bmi < 18.5 ? "Underweight range" : bmi < 25 ? "Healthy range"
           : bmi < 30 ? "Overweight range" : "Obesity range";
       }
+      card.history = historyRows(card, observations);
       return card;
     }
 
@@ -454,6 +550,7 @@
       var guideline = lab.guideline === "hemoglobin" ? hemoglobinGuideline()
         : lab.guideline === "creatinine" ? creatinineGuideline() : lab.guideline;
       var card = baseCard(lab.key, lab.title, newest, guideline, lab.decimals);
+      card.history = historyRows(card, observations);
       var readings = lastReadings(observations, 6);
       if (readings.length < 2) return card;
       var unit = unitOf(readings[0].valueQuantity);
@@ -471,6 +568,8 @@
         var size = Math.abs(change) / Math.max(Math.abs(Number(first.valueQuantity.value)), 0.0001);
         var since = " since " + formatDate(observationDate(first)) + ".";
         card.trend = size < 0.08 ? "About the same" + since : (change > 0 ? "Up" : "Down") + since;
+        card.trendDirection = size < 0.08 ? "same" : change > 0 ? "up" : "down";
+        card.trendSince = observationDate(first);
       } else {
         var previous = readings[1];
         card.trend = "Previous: " + roundForDisplay(previous.valueQuantity.value, lab.decimals)
@@ -492,6 +591,12 @@
         card.unit = "";
         card.extra = roundForDisplay(quantity.value) + " cm";
       }
+      card.formatValue = function (q) {
+        if (!hasValue(q) || unitOf(q) !== "cm") return formatQuantity(q);
+        var inches = Math.round(Number(q.value) / 2.54);
+        return Math.floor(inches / 12) + "\u2032 " + (inches % 12) + "\u2033 (" + roundForDisplay(q.value) + " cm)";
+      };
+      card.history = historyRows(card, observations);
       return card;
     }
 
@@ -512,6 +617,11 @@
         trend: null,
         trendFlag: null,
         trendMuted: false,
+        trendDirection: null,
+        trendSince: null,
+        guideline: guideline || null,
+        formatValue: function (q) { return formatQuantity(q, decimals); },
+        history: [],
         learn: LEARN_MORE[key]
       };
     }
@@ -543,6 +653,7 @@
         if (card.extra) bits.push(card.extra);
         meta.appendChild(el("span", null, bits.join(" \u00B7 ")));
         if (card.flag) meta.appendChild(el("span", "flag", (card.flag === "High" ? "\u25B2 " : "\u25BC ") + card.flag));
+        if (card.date && isOld(card.date)) meta.appendChild(el("span", "age", "Over 1 year old"));
         section.appendChild(meta);
       }
 
@@ -553,8 +664,32 @@
         section.appendChild(trend);
       }
 
+      if (card.history.length >= 2) {
+        var all = el("details", "all");
+        all.appendChild(el("summary", null, "View all results (" + card.history.length + ")"));
+        var table = el("table", "history-table");
+        var thead = el("thead");
+        var headRow = el("tr");
+        headRow.appendChild(el("th", null, "Date"));
+        headRow.appendChild(el("th", null, "Result"));
+        thead.appendChild(headRow);
+        table.appendChild(thead);
+        var tbody = el("tbody");
+        card.history.forEach(function (row) {
+          var tr = el("tr");
+          tr.appendChild(el("td", null, formatDate(row.date)));
+          var td = el("td", null, row.text);
+          if (row.flag) td.appendChild(el("span", "flag", (row.flag === "High" ? "\u25B2 " : "\u25BC ") + row.flag));
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        all.appendChild(table);
+        section.appendChild(all);
+      }
+
       if (card.learn) {
-        var details = el("details");
+        var details = el("details", "learn");
         details.appendChild(el("summary", null, "\u24D8 Learn more"));
         details.appendChild(el("p", null, card.learn));
         section.appendChild(details);
@@ -760,6 +895,13 @@
       var unit = (quantity && (quantity.unit || quantity.code)) || "";
       if (unit === "kg/m2") return "kg/m\u00B2";
       return unit;
+    }
+
+    // Shows a valueQuantity as "number unit", or "Not recorded".
+    function formatQuantity(quantity, decimals) {
+      if (!hasValue(quantity)) return "Not recorded";
+      var unit = unitOf(quantity);
+      return roundForDisplay(quantity.value, decimals) + (unit ? " " + unit : "");
     }
 
     // Rounds for display only; the Observation itself is not changed.
