@@ -1,6 +1,6 @@
 # Nutrition Snapshot: a SMART on FHIR app for patients on nutrition support
 
-**Nutrition Snapshot** helps **patients receiving nutrition support** (for example home parenteral nutrition, IDPN during dialysis, or tube feeding) see whether their nutrition is on track. After the patient signs in, the app brings their latest **measurements** (weight, BMI, height) and **recent labs** that nutrition teams monitor (albumin, hemoglobin, glucose, triglycerides, potassium, BUN, creatinine, ALT) together on one page in plain language. It also shows **trends with small charts**, flags results that are out of range, and lets the patient print or save a summary to bring to their dietitian or care team.
+**Nutrition Snapshot** helps **patients receiving nutrition support** (for example home parenteral nutrition, IDPN during dialysis, or tube feeding) see whether their nutrition is on track. After the patient signs in, the app brings their latest **biometrics** (weight, BMI, height) and **recent labs** that nutrition teams monitor (albumin, hemoglobin, glucose, triglycerides, potassium, BUN, creatinine, ALT) together on one page in plain language. It also shows **trends with small charts**, flags results that are out of range, and lets the patient print or save a summary to bring to their dietitian or care team.
 
 Built for the HL7 **Break the Code** Fall 2026 credential. Static files only (HTML, CSS, JavaScript), hosted on GitHub Pages, using the [`fhirclient`](https://github.com/smart-on-fhir/client-js) library (v3.0.1). **All data is synthetic.**
 
@@ -32,7 +32,7 @@ No settings, accounts, or passwords are needed. The sandbox and all configuratio
 5. **A successful launch shows:**
    - A portal-style top bar with **Nutrition Snapshot**, the patient's initials and name, and **Log out**.
    - A patient banner: name, sex, birth date, age, with **Print** and **A+ Larger text** buttons.
-   - **Measurements** cards (Weight, BMI, Height) and **Recent labs** cards (Albumin, Hemoglobin, Glucose, Triglycerides, Potassium, BUN, Creatinine, ALT). Each card shows its value, unit, and date, plus any High/Low marker and a **ⓘ Learn more** note.
+   - **Biometrics** cards (Weight, BMI, Height) and **Recent labs** cards (Albumin, Hemoglobin, Glucose, Triglycerides, Potassium, BUN, Creatinine, ALT). Each card shows its value, unit, and date, plus any High/Low marker and a **ⓘ Learn more** note.
    - **Weight, Albumin, Glucose, and Triglycerides** include a small chart of up to 6 readings and a one-line trend. Other labs show the previous result.
    - Labs with no results are listed by name under "No results on file for: …".
 6. To try another patient, click **Log out**, then open `launch.html` again.

@@ -185,11 +185,11 @@
 
       <p id="results-status" class="status" role="status">Loading results…</p>
       <div id="results-error" class="error" role="alert" hidden></div>
-      <div id="results-empty" class="empty" hidden>No nutrition results on file yet. Measurements and lab results will appear here once they are recorded.</div>
+      <div id="results-empty" class="empty" hidden>No nutrition results on file yet. Biometrics and lab results will appear here once they are recorded.</div>
 
       <section id="measurements" aria-labelledby="measurements-heading" hidden>
         <div class="section-head">
-          <h2 id="measurements-heading">Measurements</h2>
+          <h2 id="measurements-heading">Biometrics</h2>
           <p>Most recent value for each</p>
         </div>
         <div id="measurements-grid" class="grid"></div>
@@ -205,7 +205,7 @@
       </section>
 
       <p class="footnote" id="results-note" hidden>“High” and “Low” use the range in your record, or general adult guidelines when none is given. Ask your care team what your results mean for you.</p>
-      <p class="footnote" id="results-scope" hidden>This view shows nutrition measurements and selected labs only. Conditions, medicines, allergies, and nutrition orders are not shown here, which does not mean you have none.</p>
+      <p class="footnote" id="results-scope" hidden>This view shows biometrics and selected labs only. Conditions, medicines, allergies, and nutrition orders are not shown here, which does not mean you have none.</p>
     </div>
 
     <div id="error" class="error" role="alert" hidden></div>
@@ -365,7 +365,7 @@
       });
     }
 
-    // Builds the Measurements cards (always all three, with "Not recorded"
+    // Builds the Biometrics cards (always all three, with "Not recorded"
     // when empty) and the Recent labs cards (only labs that have results;
     // the rest are listed by name under "No results on file").
     // You should see the two sections, or the "no results" message when the
