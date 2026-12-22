@@ -1,6 +1,6 @@
 # Nutrition Snapshot: a SMART on FHIR app for patients on nutrition support
 
-**Nutrition Snapshot** helps **patients receiving nutrition support** (for example home parenteral nutrition, IDPN during dialysis, or tube feeding) see whether their nutrition is on track. After the patient signs in, the app brings their latest **weight, height, BMI, albumin, and hemoglobin** together on one page in plain language. It also shows **weight and albumin trends**, flags results that are out of range, and lets the patient print or save a summary to bring to their dietitian or care team.
+**Nutrition Snapshot** helps **patients receiving nutrition support** (for example home parenteral nutrition, IDPN during dialysis, or tube feeding) see whether their nutrition is on track. After the patient signs in, the app brings their latest **measurements** (weight, BMI, height) and **recent labs** that nutrition teams monitor (albumin, hemoglobin, glucose, triglycerides, potassium, BUN, creatinine, ALT) together on one page in plain language. It also shows **trends with small charts**, flags results that are out of range, and lets the patient print or save a summary to bring to their dietitian or care team.
 
 Built for the HL7 **Break the Code** Fall 2026 credential. Static files only (HTML, CSS, JavaScript), hosted on GitHub Pages, using the [`fhirclient`](https://github.com/smart-on-fhir/client-js) library (v3.0.1). **All data is synthetic.**
 
@@ -32,8 +32,9 @@ No settings, accounts, or passwords are needed. The sandbox and all configuratio
 5. **A successful launch shows:**
    - A portal-style top bar with **Nutrition Snapshot**, the patient's initials and name, and **Log out**.
    - A patient banner: name, sex, birth date, age, with **Print** and **A+ Larger text** buttons.
-   - **Nutrition results** cards for Weight, BMI, Albumin, Hemoglobin, and Height. Each shows its value, unit, and date, or "Not recorded", plus any High/Low marker and a **ⓘ Learn more** note.
-   - **Weight** and **Albumin** cards include a small chart of up to 6 recent readings and a one-line trend.
+   - **Measurements** cards (Weight, BMI, Height) and **Recent labs** cards (Albumin, Hemoglobin, Glucose, Triglycerides, Potassium, BUN, Creatinine, ALT). Each card shows its value, unit, and date, plus any High/Low marker and a **ⓘ Learn more** note.
+   - **Weight, Albumin, Glucose, and Triglycerides** include a small chart of up to 6 readings and a one-line trend. Other labs show the previous result.
+   - Labs with no results are listed by name under "No results on file for: …".
 6. To try another patient, click **Log out**, then open `launch.html` again.
 
 "No nutrition results to show yet" (Ada Lovelace) is expected. It shows how the app handles a patient with no matching observations.
@@ -58,7 +59,8 @@ No settings, accounts, or passwords are needed. The sandbox and all configuratio
 | Nutrition results | Reads Observations for weight, height, BMI, albumin, and hemoglobin and shows the newest of each |
 | Portal-style layout | Top bar, patient banner, and result cards modeled on patient portals such as MyChart |
 | Weight chart and trend | Chart of up to 6 recent weights, with pounds and percent change. A loss of 5% or more is flagged |
-| Albumin chart and trend | Chart of up to 6 results with the 3.5 g/dL low line, and whether albumin is going up, down, or holding steady |
+| Recent labs | Albumin, hemoglobin, glucose, triglycerides, potassium, BUN, creatinine, and ALT: labs commonly monitored during nutrition support |
+| Lab charts and trends | Albumin, glucose, and triglycerides are charted with their guideline cut-offs as dashed lines. Other labs show the previous result |
 | Out-of-range markers | "▲ High" / "▼ Low" labels (word + arrow, not color alone) |
 | BMI category | Shows the standard adult range in words (Underweight, Healthy, Overweight, Obesity) |
 | "Learn more" notes | A short plain-language explanation on each card, hidden until opened |
@@ -82,6 +84,12 @@ No settings, accounts, or passwords are needed. The sandbox and all configuratio
 | `GET Observation?patient={id}&code=…39156-5…` | `searchObservations()` | BMI |
 | `GET Observation?patient={id}&code=…1751-7…` | `searchObservations()` | Albumin (serum/plasma) |
 | `GET Observation?patient={id}&code=…718-7…` | `searchObservations()` | Hemoglobin |
+| `GET Observation?patient={id}&code=…2339-0,2345-7…` | `searchObservations()` | Glucose (blood or serum) |
+| `GET Observation?patient={id}&code=…2571-8…` | `searchObservations()` | Triglycerides |
+| `GET Observation?patient={id}&code=…6298-4,2823-3…` | `searchObservations()` | Potassium (blood or serum) |
+| `GET Observation?patient={id}&code=…6299-2,3094-0…` | `searchObservations()` | BUN (blood or serum) |
+| `GET Observation?patient={id}&code=…38483-4,2160-0…` | `searchObservations()` | Creatinine (blood or serum) |
+| `GET Observation?patient={id}&code=…1742-6…` | `searchObservations()` | ALT |
 
 **How the resources relate.** Every Observation points to its patient through `Observation.subject`. The app uses `client.patient.id`, the patient chosen during SMART sign-in, as the `patient` search parameter. It never uses a hardcoded ID, so it only gets the signed-in patient's results.
 
@@ -112,19 +120,27 @@ No settings, accounts, or passwords are needed. The sandbox and all configuratio
 - **Missing data:** a missing value shows **"Not recorded"**. A missing date shows "No date". A missing name shows "Name not recorded". FHIR `name` is treated as a list that may be empty. Charts and trends only appear when there are at least 2 readings. If the patient has no matching observations, the app says so instead of showing an empty table. A failed request shows a plain-language error, and the patient's identity stays on screen.
 - **Not recorded ≠ normal:** a missing result is never shown as normal or zero. The page states that it does **not** show conditions, medicines, allergies, or nutrition orders, so their absence does not mean the patient has none.
 - **How markers are decided:** the lab's own interpretation (H/L) comes first, then the result's reference range, then general adult guidelines:
-  - Albumin below 3.5 g/dL is Low.
   - BMI below 18.5 is Low.
+  - Albumin below 3.5 g/dL is Low.
   - Hemoglobin outside 13.5–17.5 g/dL (men) or 12.0–15.5 g/dL (women) is Low or High.
+  - Glucose outside 70–140 mg/dL is Low or High. Whether the patient had eaten is unknown, and the Learn more note says so.
+  - Triglycerides above 150 mg/dL are High.
+  - Potassium outside 3.5–5.0 mmol/L is Low or High.
+  - BUN outside 7–20 mg/dL is Low or High.
+  - Creatinine above 1.3 mg/dL (men) or 1.1 mg/dL (women) is High.
+  - ALT above 56 U/L is High.
 
   An on-page note explains this and tells the patient to ask their care team what results mean. The albumin "Learn more" note says that albumin can also be low for reasons other than nutrition.
 - **Dates matter:** every result shows its own date, because synthetic records can be years old.
+- **Data quality:** the sandbox records total protein (LOINC 2885-2) in the wrong unit, for example "77.9 g/dL" when the normal range is about 6–8 g/dL. Showing that number would mislead a patient, so the app leaves total protein out instead of displaying a wrong result.
 
 ## Requirement 5: Responsible development
 
 - **Synthetic data:** the app only connects to the SMART Health IT sandbox, which holds made-up patients. A line under the patient banner states that the app uses synthetic sandbox patients. No real patient data was used anywhere.
 - **Secret protection:** this is a public client with **no client secret**, and the client ID is public by design. Access tokens are created at runtime, kept only in the browser's `sessionStorage` by `fhirclient`, and cleared on **Log out**. No tokens, passwords, or keys are committed to this repository or shown in the recording.
 - **Limitations:**
-  - Shows 5 measurements and reads only Patient and Observation. It does not show nutrition orders (for example the TPN formula), conditions, medications, or allergies.
+  - Reads only Patient and Observation. It does not show nutrition orders (for example the TPN formula), conditions, medications, or allergies.
+  - Magnesium, phosphorus, and prealbumin are also monitored during nutrition support, but the sandbox has no results for them, so they are not included. Total protein is left out because of the unit error described above.
   - Charts and trends use up to the 6 newest results. Searches are capped at 50 results each.
   - Guideline markers are general adult values. They don't account for age, kidney disease, fluid status, or personal targets, and they are not medical advice.
   - Albumin is an imperfect nutrition marker, since illness and inflammation also lower it. The app says so.

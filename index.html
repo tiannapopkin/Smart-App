@@ -99,6 +99,7 @@
     .chart { margin-top: 0.6rem; }
     .chart svg { display: block; width: 100%; height: auto; }
     .trend { margin: 0.4rem 0 0; font-size: 0.9rem; }
+    .trend.muted { color: var(--muted); font-size: 0.85rem; }
     details { padding-top: 0.6rem; font-size: 0.88rem; }
     summary { cursor: pointer; color: var(--link); width: max-content; }
     details p { margin: 0.35rem 0 0; color: var(--muted); }
@@ -182,17 +183,29 @@
       <p class="print-only" id="printed-on"></p>
       <p class="demo-strip">Demo using synthetic test patients from the SMART Health IT sandbox.</p>
 
-      <div class="section-head">
-        <h2 id="results-heading">Nutrition results</h2>
-        <p>Most recent value for each measurement</p>
-      </div>
       <p id="results-status" class="status" role="status">Loading results…</p>
       <div id="results-error" class="error" role="alert" hidden></div>
-      <div id="results-empty" class="empty" hidden>No nutrition results on file yet. Weight, height, BMI, albumin, and hemoglobin will appear here once they are recorded.</div>
-      <div id="results-grid" class="grid" aria-labelledby="results-heading" hidden></div>
+      <div id="results-empty" class="empty" hidden>No nutrition results on file yet. Measurements and lab results will appear here once they are recorded.</div>
+
+      <section id="measurements" aria-labelledby="measurements-heading" hidden>
+        <div class="section-head">
+          <h2 id="measurements-heading">Measurements</h2>
+          <p>Most recent value for each</p>
+        </div>
+        <div id="measurements-grid" class="grid"></div>
+      </section>
+
+      <section id="labs" aria-labelledby="labs-heading" hidden>
+        <div class="section-head">
+          <h2 id="labs-heading">Recent labs</h2>
+          <p>Most recent result for each test</p>
+        </div>
+        <div id="labs-grid" class="grid"></div>
+        <p class="footnote" id="labs-missing" hidden></p>
+      </section>
 
       <p class="footnote" id="results-note" hidden>“High” and “Low” use the range in your record, or general adult guidelines when none is given. Ask your care team what your results mean for you.</p>
-      <p class="footnote" id="results-scope" hidden>This view shows nutrition measurements only. Conditions, medicines, allergies, and nutrition orders are not shown here, which does not mean you have none.</p>
+      <p class="footnote" id="results-scope" hidden>This view shows nutrition measurements and selected labs only. Conditions, medicines, allergies, and nutrition orders are not shown here, which does not mean you have none.</p>
     </div>
 
     <div id="error" class="error" role="alert" hidden></div>
@@ -201,23 +214,50 @@
   <script>
     var LOINC = "http://loinc.org";
 
-    // LOINC codes for the five nutrition results this app shows.
+    // LOINC codes for every result this app shows. Some tests have two
+    // common codes (for example blood vs serum); both are requested.
     var CODES = {
-      weight: "29463-7",      // Body weight
-      bmi: "39156-5",         // Body mass index (BMI)
-      albumin: "1751-7",      // Albumin in blood (serum or plasma)
-      hemoglobin: "718-7",    // Hemoglobin in blood
-      height: "8302-2"        // Body height
+      weight: ["29463-7"],              // Body weight
+      bmi: ["39156-5"],                 // Body mass index (BMI)
+      height: ["8302-2"],               // Body height
+      albumin: ["1751-7"],              // Albumin, serum or plasma
+      hemoglobin: ["718-7"],            // Hemoglobin, blood
+      glucose: ["2339-0", "2345-7"],    // Glucose, blood or serum
+      triglycerides: ["2571-8"],        // Triglycerides, serum or plasma
+      potassium: ["6298-4", "2823-3"],  // Potassium, blood or serum
+      bun: ["6299-2", "3094-0"],        // Urea nitrogen (BUN), blood or serum
+      creatinine: ["38483-4", "2160-0"],// Creatinine, blood or serum
+      alt: ["1742-6"]                   // ALT (liver enzyme), serum or plasma
     };
-    var KEYS = ["weight", "bmi", "albumin", "hemoglobin", "height"];
+    var KEYS = Object.keys(CODES);
+
+    // Lab cards: title, decimals shown, general adult guideline used for the
+    // High/Low marker when the result has no range of its own (below = Low,
+    // above = High), and whether the card gets a chart.
+    var LABS = [
+      { key: "albumin", title: "Albumin", decimals: 1, guideline: { below: 3.5 }, chart: true },
+      { key: "hemoglobin", title: "Hemoglobin", decimals: 1, guideline: "hemoglobin" },
+      { key: "glucose", title: "Glucose", decimals: 0, guideline: { below: 70, above: 140 }, chart: true },
+      { key: "triglycerides", title: "Triglycerides", decimals: 0, guideline: { above: 150 }, chart: true },
+      { key: "potassium", title: "Potassium", decimals: 1, guideline: { below: 3.5, above: 5.0 } },
+      { key: "bun", title: "BUN (urea nitrogen)", decimals: 0, guideline: { below: 7, above: 20 } },
+      { key: "creatinine", title: "Creatinine", decimals: 2, guideline: "creatinine" },
+      { key: "alt", title: "ALT (liver)", decimals: 0, guideline: { above: 56 } }
+    ];
 
     // Short explanations shown under "Learn more" on each card.
     var LEARN_MORE = {
       weight: "Unplanned weight loss can be an early sign that you are not getting enough nutrition. A drop of 5% or more is worth mentioning to your care team.",
       bmi: "Body mass index compares your weight with your height. It is a rough guide and does not measure muscle or fluid.",
+      height: "Height is used with weight to calculate BMI.",
       albumin: "A protein made by your liver. Low levels can be linked to poor nutrition, and also to illness, inflammation, or fluid changes.",
       hemoglobin: "The part of red blood cells that carries oxygen. Low levels (anemia) can be linked to low iron, vitamin B12, or folate.",
-      height: "Height is used with weight to calculate BMI."
+      glucose: "Blood sugar. IV nutrition contains sugar (dextrose), so glucose is checked often, especially when nutrition starts or changes. Whether you had eaten affects this result.",
+      triglycerides: "A type of fat in the blood. It shows how your body handles fats, including IV lipid (fat) emulsions.",
+      potassium: "A mineral that helps your nerves, muscles, and heart work. Levels can shift when nutrition support starts or changes.",
+      bun: "A waste product from breaking down protein. It reflects kidney function, hydration, and protein intake.",
+      creatinine: "A waste product filtered by the kidneys. It is used to check kidney function.",
+      alt: "A liver enzyme. Long-term IV nutrition can affect the liver, so liver tests are checked regularly."
     };
 
     var patientGender = null;
@@ -286,24 +326,23 @@
       ].join(" \u00B7 ");
     }
 
-    // Requests this patient's nutrition results, one search per result, using
-    // the patient id from the signed-in client (never a fixed id):
-    //   GET Observation?patient=<id>&code=http://loinc.org|<code>&_sort=-date
-    // for weight (29463-7), BMI (39156-5), albumin (1751-7), hemoglobin
-    // (718-7) and height (8302-2). It prints one line to the browser console
-    // with how many results came back for each code.
+    // Requests this patient's results, one search per measurement or lab,
+    // using the patient id from the signed-in client (never a fixed id):
+    //   GET Observation?patient=<id>&code=http://loinc.org|<code>[,<code>]&_sort=-date
+    // with the LOINC codes listed in CODES above. It prints one line to the
+    // browser console with how many results came back for each.
     // You should see the result cards, the "no results" message, or a
     // plain-language error. The patient banner stays either way.
     function loadResults(client) {
       var patientId = client.patient.id;
       return Promise.all(KEYS.map(function (key) {
-        return searchObservations(client, patientId, [CODES[key]]);
+        return searchObservations(client, patientId, CODES[key]);
       })).then(function (lists) {
         var results = {};
         var counts = {};
         KEYS.forEach(function (key, index) {
           results[key] = withCode(lists[index], CODES[key]);
-          counts[CODES[key]] = results[key].length;
+          counts[key + " (" + CODES[key].join(", ") + ")"] = results[key].length;
         });
         console.log("Observation results per LOINC code:", counts);
         showResults(results);
@@ -326,10 +365,11 @@
       });
     }
 
-    // Builds one card per measurement from the newest Observation of each.
-    // You should see cards for Weight, BMI, Albumin, Hemoglobin and Height,
-    // each with "Not recorded" when it has no value. Weight and Albumin also
-    // get a chart and a trend line when there are at least 2 readings.
+    // Builds the Measurements cards (always all three, with "Not recorded"
+    // when empty) and the Recent labs cards (only labs that have results;
+    // the rest are listed by name under "No results on file").
+    // You should see the two sections, or the "no results" message when the
+    // patient has nothing at all.
     function showResults(results) {
       document.getElementById("results-status").hidden = true;
       var total = KEYS.reduce(function (sum, key) { return sum + results[key].length; }, 0);
@@ -337,14 +377,28 @@
         document.getElementById("results-empty").hidden = false;
         return;
       }
-      var grid = document.getElementById("results-grid");
-      grid.textContent = "";
-      grid.appendChild(renderCard(weightCard(results.weight)));
-      grid.appendChild(renderCard(bmiCard(results.bmi)));
-      grid.appendChild(renderCard(labCard("albumin", "Albumin", results.albumin, { low: 3.5 })));
-      grid.appendChild(renderCard(labCard("hemoglobin", "Hemoglobin", results.hemoglobin, hemoglobinGuideline())));
-      grid.appendChild(renderCard(heightCard(results.height)));
-      grid.hidden = false;
+
+      var measurements = document.getElementById("measurements-grid");
+      measurements.textContent = "";
+      measurements.appendChild(renderCard(weightCard(results.weight)));
+      measurements.appendChild(renderCard(bmiCard(results.bmi)));
+      measurements.appendChild(renderCard(heightCard(results.height)));
+      document.getElementById("measurements").hidden = false;
+
+      var labsGrid = document.getElementById("labs-grid");
+      labsGrid.textContent = "";
+      var missing = [];
+      LABS.forEach(function (lab) {
+        if (results[lab.key].length) labsGrid.appendChild(renderCard(labCard(lab, results[lab.key])));
+        else missing.push(lab.title);
+      });
+      var missingNote = document.getElementById("labs-missing");
+      if (missing.length) {
+        missingNote.textContent = (missing.length === LABS.length ? "No lab results on file for: " : "No results on file for: ")
+          + missing.join(", ") + ".";
+        missingNote.hidden = false;
+      }
+      document.getElementById("labs").hidden = false;
       document.getElementById("results-note").hidden = false;
       document.getElementById("results-scope").hidden = false;
     }
@@ -381,7 +435,7 @@
     // standard adult BMI range in words. Below 18.5 is marked Low.
     function bmiCard(observations) {
       var newest = latest(observations);
-      var card = baseCard("bmi", "BMI", newest, { low: 18.5 }, 1);
+      var card = baseCard("bmi", "BMI", newest, { below: 18.5 }, 1);
       var quantity = newest && newest.valueQuantity;
       if (hasValue(quantity)) {
         var bmi = Number(quantity.value);
@@ -391,21 +445,37 @@
       return card;
     }
 
-    // Albumin or hemoglobin card. Reads valueQuantity (g/dL) with one decimal.
-    // Albumin also charts up to 6 results, with a dashed line at 3.5 g/dL
-    // (the low cut-off), and says whether it went up, down, or stayed about
-    // the same (within 0.3 g/dL).
-    function labCard(key, title, observations, guideline) {
+    // One lab card. Reads valueQuantity (value and unit) of the newest result.
+    // Labs marked chart: true (albumin, glucose, triglycerides) draw up to 6
+    // results with the guideline cut-off as a dashed line and a trend line.
+    // Other labs show the previous result, e.g. "Previous: 4.4 g/dL · May 2019".
+    function labCard(lab, observations) {
       var newest = latest(observations);
-      var card = baseCard(key, title, newest, guideline, 1);
-      if (key !== "albumin") return card;
+      var guideline = lab.guideline === "hemoglobin" ? hemoglobinGuideline()
+        : lab.guideline === "creatinine" ? creatinineGuideline() : lab.guideline;
+      var card = baseCard(lab.key, lab.title, newest, guideline, lab.decimals);
       var readings = lastReadings(observations, 6);
-      if (readings.length >= 2) {
-        card.chart = { readings: readings, value: function (o) { return Number(o.valueQuantity.value); }, unit: unitOf(readings[0].valueQuantity), decimals: 1, line: 3.5 };
-        var first = readings[readings.length - 1];
+      if (readings.length < 2) return card;
+      var unit = unitOf(readings[0].valueQuantity);
+      var first = readings[readings.length - 1];
+      if (lab.chart) {
+        var lines = [];
+        if (guideline && guideline.below !== undefined) lines.push({ value: guideline.below, label: "Low below " });
+        if (guideline && guideline.above !== undefined) lines.push({ value: guideline.above, label: "High above " });
+        card.chart = {
+          readings: readings,
+          value: function (o) { return Number(o.valueQuantity.value); },
+          unit: unit, decimals: lab.decimals, lines: lines
+        };
         var change = Number(readings[0].valueQuantity.value) - Number(first.valueQuantity.value);
+        var size = Math.abs(change) / Math.max(Math.abs(Number(first.valueQuantity.value)), 0.0001);
         var since = " since " + formatDate(observationDate(first)) + ".";
-        card.trend = change >= 0.3 ? "Up" + since : change <= -0.3 ? "Down" + since : "About the same" + since;
+        card.trend = size < 0.08 ? "About the same" + since : (change > 0 ? "Up" : "Down") + since;
+      } else {
+        var previous = readings[1];
+        card.trend = "Previous: " + roundForDisplay(previous.valueQuantity.value, lab.decimals)
+          + (unit ? " " + unit : "") + " \u00B7 " + shortDate(observationDate(previous));
+        card.trendMuted = true;
       }
       return card;
     }
@@ -441,6 +511,7 @@
         chart: null,
         trend: null,
         trendFlag: null,
+        trendMuted: false,
         learn: LEARN_MORE[key]
       };
     }
@@ -477,7 +548,7 @@
 
       if (card.chart) section.appendChild(renderChart(card.title, card.chart));
       if (card.trend) {
-        var trend = el("p", "trend", card.trend + " ");
+        var trend = el("p", card.trendMuted ? "trend muted" : "trend", card.trend + " ");
         if (card.trendFlag) trend.appendChild(el("span", "flag", "\u25BC " + card.trendFlag));
         section.appendChild(trend);
       }
@@ -499,7 +570,8 @@
         return { value: chart.value(obs), date: observationDate(obs) };
       });
       var values = points.map(function (p) { return p.value; });
-      if (chart.line !== undefined) values.push(chart.line);
+      var lines = chart.lines || [];
+      lines.forEach(function (line) { values.push(line.value); });
       var min = Math.min.apply(null, values);
       var max = Math.max.apply(null, values);
       var pad = (max - min) * 0.15 || Math.max(1, Math.abs(max) * 0.05);
@@ -513,10 +585,11 @@
       var svg = '<rect x="' + left + '" y="' + top + '" width="' + (W - left - right) + '" height="' + (H - top - bottom) + '" fill="#eef5f6"/>';
       svg += '<text x="' + (left - 4) + '" y="' + (top + 8) + '" text-anchor="end" font-size="10" fill="#55606a">' + fmt(max) + '</text>';
       svg += '<text x="' + (left - 4) + '" y="' + (H - bottom) + '" text-anchor="end" font-size="10" fill="#55606a">' + fmt(min) + '</text>';
-      if (chart.line !== undefined) {
-        svg += '<line x1="' + left + '" x2="' + (W - right) + '" y1="' + y(chart.line) + '" y2="' + y(chart.line) + '" stroke="#8a1f1f" stroke-dasharray="4 3" stroke-width="1"/>';
-        svg += '<text x="' + (W - right - 2) + '" y="' + (y(chart.line) - 3) + '" text-anchor="end" font-size="9" fill="#8a1f1f">Low below ' + fmt(chart.line) + '</text>';
-      }
+      lines.forEach(function (line) {
+        var ly = y(line.value);
+        svg += '<line x1="' + left + '" x2="' + (W - right) + '" y1="' + ly + '" y2="' + ly + '" stroke="#8a1f1f" stroke-dasharray="4 3" stroke-width="1"/>';
+        svg += '<text x="' + (W - right - 2) + '" y="' + (line.label.indexOf("Low") === 0 ? ly + 10 : ly - 3) + '" text-anchor="end" font-size="9" fill="#8a1f1f">' + line.label + fmt(line.value) + '</text>';
+      });
       svg += '<polyline fill="none" stroke="#0b5f6b" stroke-width="2" points="' +
         points.map(function (p, i) { return x(i).toFixed(1) + "," + y(p.value).toFixed(1); }).join(" ") + '"/>';
       points.forEach(function (p, i) {
@@ -573,8 +646,8 @@
         return null;
       }
       if (guideline) {
-        if (guideline.high !== undefined && value >= guideline.high) return "High";
-        if (guideline.low !== undefined && value < guideline.low) return "Low";
+        if (guideline.above !== undefined && value > guideline.above) return "High";
+        if (guideline.below !== undefined && value < guideline.below) return "Low";
       }
       return null;
     }
@@ -582,9 +655,15 @@
     // General adult guideline for hemoglobin in g/dL, by recorded gender:
     // male 13.5-17.5, female 12.0-15.5, otherwise 12.0-17.5. Reads Patient.gender.
     function hemoglobinGuideline() {
-      if (patientGender === "male") return { low: 13.5, high: 17.6 };
-      if (patientGender === "female") return { low: 12, high: 15.6 };
-      return { low: 12, high: 17.6 };
+      if (patientGender === "male") return { below: 13.5, above: 17.5 };
+      if (patientGender === "female") return { below: 12, above: 15.5 };
+      return { below: 12, above: 17.5 };
+    }
+
+    // General adult guideline for creatinine in mg/dL: High above 1.3
+    // (male) or 1.1 (female or not recorded). Reads Patient.gender.
+    function creatinineGuideline() {
+      return { above: patientGender === "male" ? 1.3 : 1.1 };
     }
 
     // Converts a weight valueQuantity to pounds. Handles kg and lb; returns
@@ -642,10 +721,11 @@
     }
 
     // Keeps only Observations whose code.coding[] includes this LOINC code.
-    function withCode(observations, code) {
+    function withCode(observations, codes) {
+      codes = Array.isArray(codes) ? codes : [codes];
       return observations.filter(function (observation) {
         return ((observation.code && observation.code.coding) || []).some(function (coding) {
-          return coding.code === code && (!coding.system || coding.system === LOINC);
+          return codes.indexOf(coding.code) > -1 && (!coding.system || coding.system === LOINC);
         });
       });
     }
