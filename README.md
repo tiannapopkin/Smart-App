@@ -36,7 +36,7 @@ No settings, accounts, or passwords are needed. The sandbox and all configuratio
    - **Biometrics** cards (Weight, BMI, Height) and **Recent labs** cards (Albumin, Hemoglobin, Glucose, Triglycerides, Potassium, BUN, Creatinine, ALT). Each card shows its value, unit, and date, plus any High/Low marker and a **ⓘ Learn more** note.
    - **Weight, Albumin, Glucose, and Triglycerides** include a small chart of up to 6 readings and a one-line trend. Other labs show the previous result.
    - Labs with no results are listed by name under "No results on file for: …".
-   - An **Over 1 year old** tag on any result older than 12 months, and **View all results** on each card to see every past result with its date.
+   - **View all results** on each card to see every past result with its date.
 6. To try another patient, click **Log out**, then open `launch.html` again.
 
 "No nutrition results to show yet" (Ada Lovelace) is expected. It shows how the app handles a patient with no matching observations.
@@ -66,7 +66,6 @@ No settings, accounts, or passwords are needed. The sandbox and all configuratio
 | Out-of-range markers | "▲ High" / "▼ Low" labels (word + arrow, not color alone) |
 | BMI category | Shows the standard adult range in words (Underweight, Healthy, Overweight, Obesity) |
 | For your next visit | A summary card that pulls together flagged results, downward trends, old results, and missing labs, so the patient knows what to bring up |
-| Older-result tags | "Over 1 year old" on results older than 12 months, because nutrition labs are meant to be checked regularly |
 | View all results | Expands a full, dated history for each measurement or lab, with High/Low markers |
 | "Learn more" notes | A short plain-language explanation on each card, hidden until opened |
 | Patient-friendly display | Weight in lb and kg, height in ft/in and cm, dates like "Feb 15, 2021", sensible rounding |
@@ -136,7 +135,7 @@ No settings, accounts, or passwords are needed. The sandbox and all configuratio
   - ALT above 56 U/L is High.
 
   An on-page note explains this and tells the patient to ask their care team what results mean. The albumin "Learn more" note says that albumin can also be low for reasons other than nutrition.
-- **Dates matter:** every result shows its own date. Results older than 12 months get an "Over 1 year old" tag, and the visit summary says when the newest result is old, so an outdated number is never presented as current.
+- **Dates matter:** every result shows its own date. When the newest result is more than 12 months old, the visit summary says so and suggests asking when labs are next due, so an outdated number is never presented as current.
 - **Data quality:** the sandbox records total protein (LOINC 2885-2) in the wrong unit, for example "77.9 g/dL" when the normal range is about 6–8 g/dL. Showing that number would mislead a patient, so the app leaves total protein out instead of displaying a wrong result.
 
 ## Requirement 5: Responsible development

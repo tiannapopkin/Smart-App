@@ -104,10 +104,6 @@
     summary { cursor: pointer; color: var(--link); width: max-content; }
     details p { margin: 0.35rem 0 0; color: var(--muted); }
 
-    .age {
-      display: inline-block; padding: 0 0.45rem; border: 1px solid #8a6d1f; border-radius: 4px;
-      color: #6b5212; background: #fdf8ea; font-size: 0.8rem; font-weight: 600; white-space: nowrap;
-    }
     .history-table { width: 100%; border-collapse: collapse; margin-top: 0.4rem; font-size: 0.88rem; }
     .history-table th, .history-table td { text-align: left; padding: 0.3rem 0.25rem; border-bottom: 1px solid var(--border); }
     .history-table th { font-weight: 600; color: var(--muted); }
@@ -660,7 +656,6 @@
         if (card.extra) bits.push(card.extra);
         meta.appendChild(el("span", null, bits.join(" \u00B7 ")));
         if (card.flag) meta.appendChild(el("span", "flag", (card.flag === "High" ? "\u25B2 " : "\u25BC ") + card.flag));
-        if (card.date && isOld(card.date)) meta.appendChild(el("span", "age", "Over 1 year old"));
         section.appendChild(meta);
       }
 
