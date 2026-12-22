@@ -7,220 +7,220 @@
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <style>
     :root {
-      --text: #1a1a1a;
-      --muted: #4a4a4a;
-      --border: #c8c8c8;
-      --surface: #f5f5f5;
+      --brand: #0b5f6b;
+      --brand-dark: #084852;
+      --brand-tint: #e6f2f3;
+      --text: #1c2328;
+      --muted: #55606a;
+      --border: #d7dde2;
+      --page: #f3f6f8;
+      --card: #ffffff;
       --error-text: #8a1f1f;
       --error-bg: #fdf0f0;
-      --link: #0b57a4;
+      --link: #0b5f6b;
     }
     * { box-sizing: border-box; }
+    html.large-text { font-size: 125%; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      font-size: 1.0625rem;
+      font-size: 1rem;
       line-height: 1.5;
       color: var(--text);
-      background: #fff;
+      background: var(--page);
     }
-    main { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
-    h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 1rem; }
-    h2 { font-size: 1.2rem; margin: 0 0 0.75rem; }
-    section + section { margin-top: 2rem; }
     a { color: var(--link); }
-    a:focus-visible, button:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
-    .card { border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+    [hidden] { display: none !important; }
 
-    /* Identity: label on the left, value on the right; stacks on narrow screens. */
-    .facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 1.25rem; margin: 0; }
-    .facts dt { font-weight: 600; color: var(--muted); }
-    .facts dd { margin: 0; }
+    /* Top bar */
+    .topbar { background: var(--brand); color: #fff; }
+    .topbar-inner {
+      max-width: 60rem; margin: 0 auto; padding: 0.7rem 1rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; font-size: 1.15rem; letter-spacing: 0.01em; }
+    .brand svg { flex: none; }
+    .account { display: flex; align-items: center; gap: 0.75rem; }
+    .account-name { font-weight: 600; }
+    .avatar {
+      flex: none; width: 2.25rem; height: 2.25rem; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: #fff; color: var(--brand-dark); font-weight: 700; font-size: 0.9rem;
+    }
+    .logout {
+      color: #fff; text-decoration: none; font-weight: 600; font-size: 0.95rem;
+      border: 1px solid rgba(255,255,255,0.6); border-radius: 6px; padding: 0.3rem 0.7rem;
+    }
+    .logout:hover, .logout:focus { background: rgba(255,255,255,0.15); }
 
-    /* Results table. */
-    table { width: 100%; border-collapse: collapse; }
-    caption { text-align: left; color: var(--muted); padding-bottom: 0.5rem; }
-    th, td { text-align: left; padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
-    thead th { background: var(--surface); font-size: 0.95rem; }
-    tbody th { font-weight: 600; }
-    .value { font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .not-recorded { color: var(--muted); font-style: italic; }
-    /* Out-of-range marker: a word plus an icon, so it never relies on color alone. */
-    .flag { display: inline-block; margin-top: 0.25rem; padding: 0.05rem 0.45rem; border: 1px solid var(--error-text);
-            border-radius: 4px; color: var(--error-text); background: var(--error-bg); font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
-    .note { margin-top: 0.75rem; font-size: 0.95rem; color: var(--muted); }
+    main { max-width: 60rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+
+    /* Patient banner */
+    .banner {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 1rem 1.25rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+    }
+    .banner .avatar { width: 3.25rem; height: 3.25rem; font-size: 1.15rem; background: var(--brand-tint); border: 2px solid var(--brand); }
+    .banner-text { flex: 1 1 14rem; }
+    .banner h1 { font-size: 1.4rem; margin: 0; line-height: 1.25; }
+    .banner-facts { margin: 0.15rem 0 0; color: var(--muted); }
+    .icon-buttons { display: flex; gap: 0.5rem; }
+    .icon-button {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      font: inherit; font-size: 0.9rem; color: var(--brand); background: #fff;
+      border: 1px solid var(--border); border-radius: 8px; padding: 0.45rem 0.7rem; min-height: 2.5rem; cursor: pointer;
+    }
+    .icon-button:hover, .icon-button:focus { border-color: var(--brand); }
+    .icon-button[aria-pressed="true"] { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+    .demo-strip { margin: 0.75rem 0 0; font-size: 0.85rem; color: var(--muted); }
+
+    .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; margin: 1.75rem 0 0.75rem; }
+    .section-head h2 { font-size: 1.2rem; margin: 0; }
+    .section-head p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+
+    /* Result cards */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; align-items: start; }
+    .tile {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 1rem 1.1rem 0.85rem; display: flex; flex-direction: column;
+    }
+    .tile-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+    .tile h3 { font-size: 1.05rem; margin: 0; font-weight: 600; }
+    .reading { text-align: right; line-height: 1.1; }
+    .reading .big { font-size: 1.9rem; font-weight: 600; }
+    .reading .unit { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 0.15rem; }
+    .reading .none { font-size: 1rem; font-style: italic; color: var(--muted); }
+    .meta { margin: 0.35rem 0 0; font-size: 0.88rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
+    .flag {
+      display: inline-block; padding: 0 0.45rem; border: 1px solid var(--error-text); border-radius: 4px;
+      color: var(--error-text); background: var(--error-bg); font-size: 0.8rem; font-weight: 600; white-space: nowrap;
+    }
+    .chart { margin-top: 0.6rem; }
+    .chart svg { display: block; width: 100%; height: auto; }
+    .trend { margin: 0.4rem 0 0; font-size: 0.9rem; }
+    details { padding-top: 0.6rem; font-size: 0.88rem; }
+    summary { cursor: pointer; color: var(--link); width: max-content; }
+    details p { margin: 0.35rem 0 0; color: var(--muted); }
+
+    .footnote { margin: 1.25rem 0 0; font-size: 0.85rem; color: var(--muted); }
+    .footnote + .footnote { margin-top: 0.4rem; }
 
     .status { color: var(--muted); }
-    .error {
-      color: var(--error-text);
-      background: var(--error-bg);
-      border: 1px solid var(--error-text);
-      border-left-width: 6px;
-      border-radius: 6px;
-      padding: 0.75rem 1rem;
-    }
-    .error strong { display: block; }
-    .actions { margin-top: 2rem; }
-    .actions a { display: inline-block; padding: 0.5rem 0; }
+    .error { margin-top: 1rem; padding: 0.75rem 1rem; border: 1px solid var(--error-text); border-radius: 8px; background: var(--error-bg); color: var(--error-text); }
+    .empty { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; }
 
-    /* Larger text: the "A+" button sets this class on <html>. Everything is
-       sized in rem, so the whole page grows together. */
-    html.large-text { font-size: 125%; }
-
-    /* Header with the initials badge next to the page title. */
-    .page-header { display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1rem; }
-    .page-header h1 { margin: 0; }
-    .avatar {
-      flex: none; width: 3.25rem; height: 3.25rem; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      background: #e3edf8; color: #0b3d73; border: 2px solid #0b57a4;
-      font-weight: 700; font-size: 1.15rem; letter-spacing: 0.03em;
+    /* Signed-out view */
+    .welcome { max-width: 32rem; margin: 2rem auto 0; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; }
+    .welcome h1 { font-size: 1.4rem; margin: 0 0 0.5rem; }
+    .button {
+      display: inline-block; background: var(--brand); color: #fff; text-decoration: none; font-weight: 600;
+      padding: 0.6rem 1.1rem; border-radius: 8px; margin: 0.5rem 0.75rem 0 0;
     }
 
-    /* Toolbar buttons: Print summary and Larger text. */
-    .toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.5rem; }
-    .toolbar button {
-      font: inherit; font-size: 0.95rem; padding: 0.5rem 0.9rem; min-height: 2.75rem;
-      border: 1px solid var(--link); border-radius: 6px; background: #fff; color: var(--link); cursor: pointer;
-    }
-    .toolbar button[aria-pressed="true"] { background: var(--link); color: #fff; }
-
-    /* Blood pressure history. */
-    .history { margin-top: 1.5rem; }
-    .history h3 { font-size: 1.05rem; margin: 0 0 0.25rem; }
-    .trend { margin: 0 0 0.5rem; color: var(--muted); }
-
-    .demo-notice { margin: 0 0 1.5rem; padding: 0.6rem 0.9rem; border: 1px solid var(--border); border-left: 6px solid var(--link); border-radius: 6px; background: var(--surface); font-size: 0.95rem; }
-    .glossary dt { font-weight: 600; margin-top: 0.6rem; }
-    .glossary dd { margin: 0.1rem 0 0; }
     .print-only { display: none; }
-
     @media print {
-      .toolbar, .actions, #signed-out, #loading { display: none !important; }
+      body { background: #fff; font-size: 11pt; }
+      .topbar { background: none; color: #000; border-bottom: 2px solid #000; }
+      .avatar, .logout, .icon-buttons, details, #signed-out, #loading { display: none !important; }
+      .banner, .tile { border-color: #999; }
+      .grid { grid-template-columns: 1fr 1fr; }
+      .tile { break-inside: avoid; }
       .print-only { display: block; }
-      body { font-size: 11pt; }
-      main { max-width: none; padding: 0; }
-      .card { border-color: #888; }
-      a { color: inherit; text-decoration: none; }
-      thead th { background: none; }
-      table, tr { page-break-inside: avoid; }
       .flag { background: none; }
     }
-
     @media (max-width: 30rem) {
-      main { padding-top: 1rem; }
-      .facts { grid-template-columns: 1fr; gap: 0; }
-      .facts dd { margin-bottom: 0.6rem; }
-      th, td { padding: 0.6rem 0.35rem; }
-      .value { white-space: normal; }
+      .account-name { display: none; }
+      .icon-button .label { display: none; }
+      .section-head p { display: none; }
     }
   </style>
 </head>
 <body>
-  <main>
-    <header class="page-header">
-      <div id="avatar" class="avatar" aria-hidden="true" hidden></div>
-      <h1 id="page-title">Nutrition Snapshot</h1>
-    </header>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M20 3c-7.5 0-13 3.6-13 10.2 0 1.6.4 3 1 4.2C6.7 18.6 5.6 20 5 21.4l1.6.6c.5-1.2 1.4-2.4 2.6-3.4 1 .9 2.3 1.4 3.8 1.4C19.1 20 21 13 20 3zm-7 15c-1 0-1.9-.3-2.6-.8 2.1-1.5 4.6-2.7 7.1-3.4-2.9.3-5.7 1.4-8 3-.4-.8-.6-1.7-.6-2.6C8.9 8.6 12.9 5.5 18.3 5c.4 7.6-1.6 13-5.3 13z"/></svg>
+        <span>Nutrition Snapshot</span>
+      </div>
+      <div class="account" id="account" hidden>
+        <span class="avatar" id="top-avatar" aria-hidden="true"></span>
+        <span class="account-name" id="top-name"></span>
+        <a href="./" id="sign-out" class="logout">Log out</a>
+      </div>
+    </div>
+  </header>
 
-    <section id="signed-out" aria-labelledby="signed-out-heading">
-      <h2 id="signed-out-heading">Sign in to see your record</h2>
-      <p>Nutrition Snapshot helps patients on nutrition support see whether their nutrition is on track. Sign in as the patient to see your latest weight, BMI, albumin, and hemoglobin, with trends you can bring to your next visit.</p>
-      <ul>
-        <li><a href="./launch.html">Sign in</a></li>
-        <li><a href="./health.html">Health check</a></li>
-      </ul>
+  <main>
+    <section id="signed-out" class="welcome" aria-labelledby="signed-out-heading">
+      <h1 id="signed-out-heading">Welcome to Nutrition Snapshot</h1>
+      <p>See your latest weight, BMI, albumin, and hemoglobin results, and how they are trending, in one place.</p>
+      <a class="button" href="./launch.html">Sign in</a>
+      <a href="./health.html">Health check</a>
     </section>
 
-    <p id="loading" class="status" role="status" hidden>Loading your record…</p>
+    <p id="loading" class="status" role="status" hidden>Loading…</p>
 
     <div id="record" hidden>
-      <div class="toolbar">
-        <button type="button" id="print-button">Print or save summary</button>
-        <button type="button" id="text-size-button" aria-pressed="false">A+ Larger text</button>
-      </div>
+      <section class="banner" aria-label="Patient">
+        <span class="avatar" id="avatar" aria-hidden="true"></span>
+        <div class="banner-text">
+          <h1 id="patient-name"></h1>
+          <p class="banner-facts" id="patient-facts"></p>
+        </div>
+        <div class="icon-buttons">
+          <button type="button" class="icon-button" id="print-button" aria-label="Print or save summary">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 3h10v4H7zM5 8h14a3 3 0 0 1 3 3v5h-4v4H6v-4H2v-5a3 3 0 0 1 3-3zm3 7v3h8v-3zm10-4.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>
+            <span class="label">Print</span>
+          </button>
+          <button type="button" class="icon-button" id="text-size-button" aria-pressed="false" aria-label="Larger text">
+            <span aria-hidden="true" style="font-weight:700">A+</span>
+            <span class="label" id="text-size-label">Larger text</span>
+          </button>
+        </div>
+      </section>
       <p class="print-only" id="printed-on"></p>
-      <p class="demo-notice"><strong>Test data only.</strong> This demo shows made-up (synthetic) patients from the SMART Health IT sandbox. It is not for real medical decisions.</p>
+      <p class="demo-strip">Demo using synthetic test patients from the SMART Health IT sandbox.</p>
 
-      <section class="card" aria-labelledby="identity-heading">
-        <h2 id="identity-heading">About you</h2>
-        <dl class="facts">
-          <dt>Name</dt>
-          <dd id="patient-name"></dd>
-          <dt>Gender</dt>
-          <dd id="patient-gender"></dd>
-          <dt>Birth date</dt>
-          <dd id="patient-birth-date"></dd>
-          <dt>Age</dt>
-          <dd id="patient-age"></dd>
-        </dl>
-      </section>
+      <div class="section-head">
+        <h2 id="results-heading">Nutrition results</h2>
+        <p>Most recent value for each measurement</p>
+      </div>
+      <p id="results-status" class="status" role="status">Loading results…</p>
+      <div id="results-error" class="error" role="alert" hidden></div>
+      <div id="results-empty" class="empty" hidden>No nutrition results on file yet. Weight, height, BMI, albumin, and hemoglobin will appear here once they are recorded.</div>
+      <div id="results-grid" class="grid" aria-labelledby="results-heading" hidden></div>
 
-      <section aria-labelledby="results-heading">
-        <h2 id="results-heading">Your nutrition results</h2>
-        <p id="results-status" class="status" role="status">Loading your results…</p>
-        <div id="results-error" class="error" role="alert" hidden></div>
-        <p id="results-empty" hidden>No nutrition results to show yet. Your weight, height, BMI, albumin, and hemoglobin will appear here once they are recorded.</p>
-        <table id="results-table" hidden>
-          <caption>Most recent value for each measurement</caption>
-          <thead>
-            <tr>
-              <th scope="col">Measurement</th>
-              <th scope="col">Result</th>
-              <th scope="col">Date</th>
-            </tr>
-          </thead>
-          <tbody id="results-body"></tbody>
-        </table>
-        <div id="weight-history" class="history" hidden>
-          <h3 id="weight-history-heading">Weight: last 3 readings</h3>
-          <p id="weight-trend" class="trend"></p>
-          <table aria-labelledby="weight-history-heading">
-            <thead><tr><th scope="col">Date</th><th scope="col">Weight</th></tr></thead>
-            <tbody id="weight-history-body"></tbody>
-          </table>
-        </div>
-        <div id="albumin-history" class="history" hidden>
-          <h3 id="albumin-history-heading">Albumin: last 3 results</h3>
-          <p id="albumin-trend" class="trend"></p>
-          <table aria-labelledby="albumin-history-heading">
-            <thead><tr><th scope="col">Date</th><th scope="col">Albumin</th></tr></thead>
-            <tbody id="albumin-history-body"></tbody>
-          </table>
-        </div>
-        <p id="results-note" class="note" hidden>These results are for your information. A “High” or “Low” marker uses the range from your record, or general adult guidelines when your record has none. This page only shows weight, height, BMI, albumin, and hemoglobin. It does not show conditions, medicines, allergies, or your nutrition orders, so their absence here does not mean you have none. Ask your care team what your results mean for you.</p>
-      </section>
-
-      <section id="glossary" class="card" aria-labelledby="glossary-heading" hidden>
-        <h2 id="glossary-heading">What these results mean</h2>
-        <dl class="glossary">
-          <dt>Weight</dt>
-          <dd>Unplanned weight loss can be an early sign that you are not getting enough nutrition.</dd>
-          <dt>BMI</dt>
-          <dd>Body mass index compares your weight to your height. It is a rough guide and does not measure muscle or fluid.</dd>
-          <dt>Albumin</dt>
-          <dd>A protein made by your liver. Low levels can be linked to poor nutrition, but also to illness, inflammation, or fluid changes.</dd>
-          <dt>Hemoglobin</dt>
-          <dd>The part of your red blood cells that carries oxygen. Low levels (anemia) can be linked to low iron, B12, or folate.</dd>
-        </dl>
-      </section>
-
-      <p class="actions"><a href="./" id="sign-out">Sign out</a></p>
+      <p class="footnote" id="results-note" hidden>“High” and “Low” use the range in your record, or general adult guidelines when none is given. Ask your care team what your results mean for you.</p>
+      <p class="footnote" id="results-scope" hidden>This view shows nutrition measurements only. Conditions, medicines, allergies, and nutrition orders are not shown here, which does not mean you have none.</p>
     </div>
 
     <div id="error" class="error" role="alert" hidden></div>
   </main>
+
   <script>
     var LOINC = "http://loinc.org";
+
     // LOINC codes for the five nutrition results this app shows.
     var CODES = {
       weight: "29463-7",      // Body weight
-      height: "8302-2",       // Body height
       bmi: "39156-5",         // Body mass index (BMI)
       albumin: "1751-7",      // Albumin in blood (serum or plasma)
-      hemoglobin: "718-7"     // Hemoglobin in blood
+      hemoglobin: "718-7",    // Hemoglobin in blood
+      height: "8302-2"        // Body height
     };
-    var KEYS = ["weight", "height", "bmi", "albumin", "hemoglobin"];
+    var KEYS = ["weight", "bmi", "albumin", "hemoglobin", "height"];
+
+    // Short explanations shown under "Learn more" on each card.
+    var LEARN_MORE = {
+      weight: "Unplanned weight loss can be an early sign that you are not getting enough nutrition. A drop of 5% or more is worth mentioning to your care team.",
+      bmi: "Body mass index compares your weight with your height. It is a rough guide and does not measure muscle or fluid.",
+      albumin: "A protein made by your liver. Low levels can be linked to poor nutrition, and also to illness, inflammation, or fluid changes.",
+      hemoglobin: "The part of red blood cells that carries oxygen. Low levels (anemia) can be linked to low iron, vitamin B12, or folate.",
+      height: "Height is used with weight to calculate BMI."
+    };
+
+    var patientGender = null;
 
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
@@ -232,6 +232,9 @@
       document.getElementById("loading").hidden = false;
     }
 
+    // Completes SMART sign-in. FHIR.oauth2.ready() reads the authorization
+    // code from the address bar, exchanges it for an access token, and returns
+    // a client that sends that token with every FHIR request.
     FHIR.oauth2.ready()
       .then(function (client) {
         return client.patient.read().then(function (patient) {
@@ -248,76 +251,69 @@
         if (mayBeSignedIn) showError(error);
       });
 
+    // Log out: clears the saved session (including the access token) from
+    // this browser tab and returns to the welcome page.
     document.getElementById("sign-out").addEventListener("click", function (event) {
       event.preventDefault();
       sessionStorage.clear();
       location.href = "./";
     });
 
-    // Shows the identity card. Reads Patient.name, gender and birthDate.
-    // The student should see the patient's name, gender, birth date and age,
-    // or "Not recorded" for any field the sandbox left empty.
-    var patientGender = null;
-
+    // Shows the patient banner and the name in the top bar. Reads
+    // Patient.name, gender and birthDate.
+    // You should see the patient's name, then "Male · Born Nov 9, 1942 · 84 years",
+    // with "Not recorded" for anything missing.
     function showPatient(patient) {
       patientGender = patient.gender || null;
       var name = formatName(patient);
+      var initials = initialsOf(name);
       document.getElementById("loading").hidden = true;
       document.getElementById("signed-out").hidden = true;
       document.getElementById("record").hidden = false;
-      document.getElementById("page-title").textContent =
-        name === "Name not recorded" ? "Nutrition Snapshot" : "Nutrition Snapshot for " + name;
+      document.getElementById("account").hidden = false;
+
       document.getElementById("patient-name").textContent = name;
-      var initials = initialsOf(name);
-      var avatar = document.getElementById("avatar");
-      avatar.textContent = initials;
-      avatar.hidden = !initials;
-      document.getElementById("patient-gender").textContent = formatGender(patient.gender);
-      document.getElementById("patient-birth-date").textContent =
-        patient.birthDate ? formatDate(patient.birthDate) : "Not recorded";
-      document.getElementById("patient-age").textContent = formatAge(patient.birthDate);
+      document.getElementById("top-name").textContent = name;
+      ["avatar", "top-avatar"].forEach(function (id) {
+        var node = document.getElementById(id);
+        node.textContent = initials;
+        node.hidden = !initials;
+      });
+      document.getElementById("patient-facts").textContent = [
+        formatGender(patient.gender),
+        patient.birthDate ? "Born " + formatDate(patient.birthDate) : "Birth date not recorded",
+        formatAge(patient.birthDate)
+      ].join(" \u00B7 ");
     }
 
     // Requests this patient's nutrition results, one search per result, using
     // the patient id from the signed-in client (never a fixed id):
     //   GET Observation?patient=<id>&code=http://loinc.org|<code>&_sort=-date
-    // for weight (29463-7), height (8302-2), BMI (39156-5), albumin (1751-7)
-    // and hemoglobin (718-7). It prints one line to the browser console with
-    // how many results came back for each code.
-    // You should see the results table, the "no results" message, or a
-    // plain-language error. The identity card stays either way.
+    // for weight (29463-7), BMI (39156-5), albumin (1751-7), hemoglobin
+    // (718-7) and height (8302-2). It prints one line to the browser console
+    // with how many results came back for each code.
+    // You should see the result cards, the "no results" message, or a
+    // plain-language error. The patient banner stays either way.
     function loadResults(client) {
       var patientId = client.patient.id;
-      var searches = KEYS.map(function (key) { return [CODES[key]]; });
-      return Promise.all(searches.map(function (codes) {
-        return searchObservations(client, patientId, codes);
+      return Promise.all(KEYS.map(function (key) {
+        return searchObservations(client, patientId, [CODES[key]]);
       })).then(function (lists) {
-        console.log("Observation results per LOINC code:", countByCode(searches, lists));
         var results = {};
-        KEYS.forEach(function (key, index) { results[key] = lists[index]; });
+        var counts = {};
+        KEYS.forEach(function (key, index) {
+          results[key] = withCode(lists[index], CODES[key]);
+          counts[CODES[key]] = results[key].length;
+        });
+        console.log("Observation results per LOINC code:", counts);
         showResults(results);
       }, function (error) {
         showResultsError(error);
       });
     }
 
-    // Counts how many returned Observations carry each requested LOINC code.
-    // Reads code.coding[] on each Observation. Returns an object such as
-    // { "8302-2": 12, "85354-9": 30, "55284-4": 0, ... } for the console only.
-    function countByCode(searches, lists) {
-      var counts = {};
-      searches.forEach(function (codes, index) {
-        codes.forEach(function (code) {
-          counts[code] = withCode(lists[index], code).length;
-        });
-      });
-      return counts;
-    }
-
     // Requests Observations for one patient and a list of LOINC codes, newest
     // first. Reads Bundle.entry[].resource and keeps only Observations.
-    // The student should not see anything from this function directly; it
-    // hands a plain list of Observations to the page.
     function searchObservations(client, patientId, codes) {
       var codeParam = codes.map(function (code) { return LOINC + "|" + code; }).join(",");
       var url = "Observation?patient=" + encodeURIComponent(patientId)
@@ -330,10 +326,10 @@
       });
     }
 
-    // Builds the five result rows from the newest Observation for each code.
-    // The student should see Weight, Height, BMI, Albumin and Hemoglobin, with
-    // "Not recorded" in any row that has no value. If the sandbox returned
-    // nothing at all, they see the "no results" message instead.
+    // Builds one card per measurement from the newest Observation of each.
+    // You should see cards for Weight, BMI, Albumin, Hemoglobin and Height,
+    // each with "Not recorded" when it has no value. Weight and Albumin also
+    // get a chart and a trend line when there are at least 2 readings.
     function showResults(results) {
       document.getElementById("results-status").hidden = true;
       var total = KEYS.reduce(function (sum, key) { return sum + results[key].length; }, 0);
@@ -341,96 +337,223 @@
         document.getElementById("results-empty").hidden = false;
         return;
       }
-
-      var newestOf = function (key) { return latest(withCode(results[key], CODES[key])); };
-      var rows = [
-        weightRow(newestOf("weight")),
-        heightRow(newestOf("height")),
-        bmiRow(newestOf("bmi")),
-        quantityRow("Albumin", newestOf("albumin"), { low: 3.5 }, 1),
-        quantityRow("Hemoglobin", newestOf("hemoglobin"), hemoglobinGuideline(), 1)
-      ];
-
-      var body = document.getElementById("results-body");
-      body.textContent = "";
-      rows.forEach(function (row) { body.appendChild(renderRow(row)); });
-      document.getElementById("results-table").hidden = false;
+      var grid = document.getElementById("results-grid");
+      grid.textContent = "";
+      grid.appendChild(renderCard(weightCard(results.weight)));
+      grid.appendChild(renderCard(bmiCard(results.bmi)));
+      grid.appendChild(renderCard(labCard("albumin", "Albumin", results.albumin, { low: 3.5 })));
+      grid.appendChild(renderCard(labCard("hemoglobin", "Hemoglobin", results.hemoglobin, hemoglobinGuideline())));
+      grid.appendChild(renderCard(heightCard(results.height)));
+      grid.hidden = false;
       document.getElementById("results-note").hidden = false;
-      document.getElementById("glossary").hidden = false;
-      showWeightHistory(withCode(results.weight, CODES.weight));
-      showAlbuminHistory(withCode(results.albumin, CODES.albumin));
+      document.getElementById("results-scope").hidden = false;
     }
 
-    // Turns one Observation into a row. Reads valueQuantity.value and
-    // valueQuantity.unit, and the result date. `decimals` sets how many
-    // decimal places to show (albumin and hemoglobin use 1, e.g. "3.9 g/dL").
-    // The optional guideline ({ low, high }) is only used for the out-of-range
-    // marker when the Observation itself has no interpretation or range.
-    function quantityRow(label, observation, guideline, decimals) {
+    // Weight card. Reads valueQuantity (kg) and shows pounds as the main
+    // number with kg beside the date. Charts up to 6 recent weights and says
+    // how much weight changed over them, in pounds and percent.
+    // You should see e.g. "221 lb", "Feb 15, 2021 · 100 kg", a chart, and
+    // "No change since Jul 23, 2018."
+    function weightCard(observations) {
+      var newest = latest(observations);
+      var card = baseCard("weight", "Weight", newest);
+      var pounds = toPounds(newest && newest.valueQuantity);
+      if (pounds !== null) {
+        card.big = String(Math.round(pounds));
+        card.unit = "lb";
+        if (unitOf(newest.valueQuantity) === "kg") card.extra = roundForDisplay(newest.valueQuantity.value) + " kg";
+      }
+      var readings = lastReadings(observations, 6);
+      if (readings.length >= 2 && readings.every(function (o) { return toPounds(o.valueQuantity) !== null; })) {
+        card.chart = { readings: readings, value: function (o) { return toPounds(o.valueQuantity); }, unit: "lb", decimals: 0 };
+        var first = readings[readings.length - 1];
+        var change = toPounds(readings[0].valueQuantity) - toPounds(first.valueQuantity);
+        var percent = Math.round(Math.abs(change) / toPounds(first.valueQuantity) * 100);
+        var since = " since " + formatDate(observationDate(first)) + ".";
+        card.trend = Math.abs(change) < 1 ? "No change" + since
+          : (change < 0 ? "Down " : "Up ") + Math.round(Math.abs(change)) + " lb (" + percent + "%)" + since;
+        if (change < 0 && percent >= 5) card.trendFlag = "5% or more lost";
+      }
+      return card;
+    }
+
+    // BMI card. Reads valueQuantity (kg/m2) with one decimal and adds the
+    // standard adult BMI range in words. Below 18.5 is marked Low.
+    function bmiCard(observations) {
+      var newest = latest(observations);
+      var card = baseCard("bmi", "BMI", newest, { low: 18.5 }, 1);
+      var quantity = newest && newest.valueQuantity;
+      if (hasValue(quantity)) {
+        var bmi = Number(quantity.value);
+        card.extra = bmi < 18.5 ? "Underweight range" : bmi < 25 ? "Healthy range"
+          : bmi < 30 ? "Overweight range" : "Obesity range";
+      }
+      return card;
+    }
+
+    // Albumin or hemoglobin card. Reads valueQuantity (g/dL) with one decimal.
+    // Albumin also charts up to 6 results, with a dashed line at 3.5 g/dL
+    // (the low cut-off), and says whether it went up, down, or stayed about
+    // the same (within 0.3 g/dL).
+    function labCard(key, title, observations, guideline) {
+      var newest = latest(observations);
+      var card = baseCard(key, title, newest, guideline, 1);
+      if (key !== "albumin") return card;
+      var readings = lastReadings(observations, 6);
+      if (readings.length >= 2) {
+        card.chart = { readings: readings, value: function (o) { return Number(o.valueQuantity.value); }, unit: unitOf(readings[0].valueQuantity), decimals: 1, line: 3.5 };
+        var first = readings[readings.length - 1];
+        var change = Number(readings[0].valueQuantity.value) - Number(first.valueQuantity.value);
+        var since = " since " + formatDate(observationDate(first)) + ".";
+        card.trend = change >= 0.3 ? "Up" + since : change <= -0.3 ? "Down" + since : "About the same" + since;
+      }
+      return card;
+    }
+
+    // Height card. Shows feet and inches as the main number, with cm beside
+    // the date. You should see e.g. "6′ 0″" and "Feb 15, 2021 · 184 cm".
+    function heightCard(observations) {
+      var newest = latest(observations);
+      var card = baseCard("height", "Height", newest);
+      var quantity = newest && newest.valueQuantity;
+      if (hasValue(quantity) && unitOf(quantity) === "cm") {
+        var totalInches = Math.round(Number(quantity.value) / 2.54);
+        card.big = Math.floor(totalInches / 12) + "\u2032 " + (totalInches % 12) + "\u2033";
+        card.unit = "";
+        card.extra = roundForDisplay(quantity.value) + " cm";
+      }
+      return card;
+    }
+
+    // Shared card fields from one Observation: value, unit, date, and the
+    // High/Low marker. Reads valueQuantity.value, valueQuantity.unit and the
+    // result date. A missing value becomes "Not recorded".
+    function baseCard(key, title, observation, guideline, decimals) {
+      var quantity = observation && observation.valueQuantity;
       return {
-        label: label,
-        flag: observation ? rangeFlag(observation, observation.valueQuantity, guideline) : null,
-        text: formatQuantity(observation && observation.valueQuantity, decimals),
-        date: observation ? observationDate(observation) : null
+        key: key,
+        title: title,
+        big: hasValue(quantity) ? roundForDisplay(quantity.value, decimals) : null,
+        unit: hasValue(quantity) ? unitOf(quantity) : "",
+        date: observation ? observationDate(observation) : null,
+        flag: observation ? rangeFlag(observation, quantity, guideline) : null,
+        extra: null,
+        chart: null,
+        trend: null,
+        trendFlag: null,
+        learn: LEARN_MORE[key]
       };
     }
 
-    // Builds the Weight row. Reads valueQuantity in kg and shows pounds first,
-    // because most US patients know their weight in pounds.
-    // You should see something like "221 lb (100 kg)", or "Not recorded".
-    function weightRow(observation) {
-      var row = quantityRow("Weight", observation);
-      var pounds = toPounds(observation && observation.valueQuantity);
-      if (pounds !== null && unitOf(observation.valueQuantity) === "kg") {
-        row.text = Math.round(pounds) + " lb (" + row.text + ")";
+    // Draws one result card: title, big number and unit, date line with any
+    // marker, optional chart and trend, and a "Learn more" note.
+    function renderCard(card) {
+      var section = el("section", "tile");
+      section.setAttribute("aria-labelledby", "title-" + card.key);
+
+      var head = el("div", "tile-head");
+      var h3 = el("h3");
+      h3.id = "title-" + card.key;
+      h3.textContent = card.title;
+      head.appendChild(h3);
+      var reading = el("div", "reading");
+      if (card.big === null) {
+        reading.appendChild(el("span", "none", "Not recorded"));
+      } else {
+        reading.appendChild(el("span", "big", card.big));
+        if (card.unit) reading.appendChild(el("span", "unit", card.unit));
       }
-      return row;
+      head.appendChild(reading);
+      section.appendChild(head);
+
+      if (card.big !== null) {
+        var meta = el("p", "meta");
+        var bits = [card.date ? formatDate(card.date) : "No date"];
+        if (card.extra) bits.push(card.extra);
+        meta.appendChild(el("span", null, bits.join(" \u00B7 ")));
+        if (card.flag) meta.appendChild(el("span", "flag", (card.flag === "High" ? "\u25B2 " : "\u25BC ") + card.flag));
+        section.appendChild(meta);
+      }
+
+      if (card.chart) section.appendChild(renderChart(card.title, card.chart));
+      if (card.trend) {
+        var trend = el("p", "trend", card.trend + " ");
+        if (card.trendFlag) trend.appendChild(el("span", "flag", "\u25BC " + card.trendFlag));
+        section.appendChild(trend);
+      }
+
+      if (card.learn) {
+        var details = el("details");
+        details.appendChild(el("summary", null, "\u24D8 Learn more"));
+        details.appendChild(el("p", null, card.learn));
+        section.appendChild(details);
+      }
+      return section;
     }
 
-    // Builds the Height row. When the unit is centimetres, it also shows feet
-    // and inches first. You should see "5 ft 9 in (176 cm)", or "Not recorded".
-    function heightRow(observation) {
-      var row = quantityRow("Height", observation);
-      var quantity = observation && observation.valueQuantity;
-      if (hasValue(quantity) && unitOf(quantity) === "cm") {
-        var totalInches = Math.round(Number(quantity.value) / 2.54);
-        row.text = Math.floor(totalInches / 12) + " ft " + (totalInches % 12) + " in (" + row.text + ")";
+    // Draws a small line chart (plain SVG, no library) of the readings,
+    // oldest on the left. The chart has a text label listing every reading
+    // and date, so screen readers get the same information.
+    function renderChart(title, chart) {
+      var points = chart.readings.slice().reverse().map(function (obs) {
+        return { value: chart.value(obs), date: observationDate(obs) };
+      });
+      var values = points.map(function (p) { return p.value; });
+      if (chart.line !== undefined) values.push(chart.line);
+      var min = Math.min.apply(null, values);
+      var max = Math.max.apply(null, values);
+      var pad = (max - min) * 0.15 || Math.max(1, Math.abs(max) * 0.05);
+      min -= pad; max += pad;
+
+      var W = 300, H = 96, left = 34, right = 8, top = 8, bottom = 22;
+      var x = function (i) { return left + (points.length === 1 ? 0 : i * (W - left - right) / (points.length - 1)); };
+      var y = function (v) { return top + (max - v) * (H - top - bottom) / (max - min); };
+      var fmt = function (v) { return chart.decimals ? v.toFixed(chart.decimals) : String(Math.round(v)); };
+
+      var svg = '<rect x="' + left + '" y="' + top + '" width="' + (W - left - right) + '" height="' + (H - top - bottom) + '" fill="#eef5f6"/>';
+      svg += '<text x="' + (left - 4) + '" y="' + (top + 8) + '" text-anchor="end" font-size="10" fill="#55606a">' + fmt(max) + '</text>';
+      svg += '<text x="' + (left - 4) + '" y="' + (H - bottom) + '" text-anchor="end" font-size="10" fill="#55606a">' + fmt(min) + '</text>';
+      if (chart.line !== undefined) {
+        svg += '<line x1="' + left + '" x2="' + (W - right) + '" y1="' + y(chart.line) + '" y2="' + y(chart.line) + '" stroke="#8a1f1f" stroke-dasharray="4 3" stroke-width="1"/>';
+        svg += '<text x="' + (W - right - 2) + '" y="' + (y(chart.line) - 3) + '" text-anchor="end" font-size="9" fill="#8a1f1f">Low below ' + fmt(chart.line) + '</text>';
       }
-      return row;
+      svg += '<polyline fill="none" stroke="#0b5f6b" stroke-width="2" points="' +
+        points.map(function (p, i) { return x(i).toFixed(1) + "," + y(p.value).toFixed(1); }).join(" ") + '"/>';
+      points.forEach(function (p, i) {
+        svg += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p.value).toFixed(1) + '" r="' + (i === points.length - 1 ? 4 : 2.5) + '" fill="#0b5f6b"/>';
+      });
+      svg += '<text x="' + left + '" y="' + (H - 6) + '" font-size="10" fill="#55606a">' + shortDate(points[0].date) + '</text>';
+      svg += '<text x="' + (W - right) + '" y="' + (H - 6) + '" text-anchor="end" font-size="10" fill="#55606a">' + shortDate(points[points.length - 1].date) + '</text>';
+
+      var label = title + ", last " + points.length + " readings: " + points.map(function (p) {
+        return formatDate(p.date) + " " + fmt(p.value) + " " + chart.unit;
+      }).join("; ") + ".";
+      var wrap = el("div", "chart");
+      wrap.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + label.replace(/"/g, "&quot;") + '">' + svg + '</svg>';
+      return wrap;
     }
 
-    // Builds the BMI row. Reads valueQuantity (kg/m2), shows one decimal and
-    // the standard adult BMI category in words. Below 18.5 is marked Low.
-    // You should see something like "29.6 kg/m2 · Overweight range".
-    function bmiRow(observation) {
-      var row = quantityRow("BMI", observation, { low: 18.5 }, 1);
-      var quantity = observation && observation.valueQuantity;
-      if (hasValue(quantity)) {
-        var bmi = Number(quantity.value);
-        var category = bmi < 18.5 ? "Underweight range" : bmi < 25 ? "Healthy range"
-          : bmi < 30 ? "Overweight range" : "Obesity range";
-        row.text += " \u00B7 " + category;
-      }
-      return row;
-    }
-
-    // Converts a weight valueQuantity to pounds. Handles kg and lb; returns
-    // null for anything else. Nothing is shown from this function directly.
-    function toPounds(quantity) {
-      if (!hasValue(quantity)) return null;
-      var unit = unitOf(quantity).toLowerCase();
-      var value = Number(quantity.value);
-      if (unit === "kg") return value * 2.20462;
-      if (unit === "lb" || unit === "[lb_av]") return value;
-      return null;
+    // Returns up to `count` of the newest Observations that have a value,
+    // skipping repeats on the same day.
+    function lastReadings(observations, count) {
+      var seen = {};
+      return observations
+        .filter(function (obs) { return hasValue(obs.valueQuantity) && observationDate(obs); })
+        .sort(function (a, b) { return timeOf(observationDate(b)) - timeOf(observationDate(a)); })
+        .filter(function (obs) {
+          var day = observationDate(obs).slice(0, 10);
+          if (seen[day]) return false;
+          seen[day] = true;
+          return true;
+        })
+        .slice(0, count);
     }
 
     // Decides whether a result gets a "High" or "Low" marker, in this order:
     //   1. Observation.interpretation (the lab's own flag, such as H or L)
     //   2. Observation.referenceRange (the lab's low and high values)
-    //   3. A general adult guideline passed in by the row, if any
-    // Returns "High", "Low", or null. You should see a small "▲ High" or
-    // "▼ Low" label under the value, or nothing when the result is in range.
+    //   3. A general adult guideline passed in by the card, if any
+    // Returns "High", "Low", or null.
     function rangeFlag(observation, quantity, guideline) {
       if (observation) {
         var codes = [];
@@ -449,7 +572,7 @@
         if (range.low && hasValue(range.low) && value < Number(range.low.value)) return "Low";
         return null;
       }
-      if (guideline && unitOf(quantity).toLowerCase() !== "mmol/l") {
+      if (guideline) {
         if (guideline.high !== undefined && value >= guideline.high) return "High";
         if (guideline.low !== undefined && value < guideline.low) return "Low";
       }
@@ -464,80 +587,70 @@
       return { low: 12, high: 17.6 };
     }
 
-    // Draws one table row: measurement label, result, and date.
-    // The student should see the label in bold, the value, and the date when
-    // the resource has one, or "No date" when it does not.
-    function renderRow(row) {
-      var tr = document.createElement("tr");
-
-      var th = document.createElement("th");
-      th.scope = "row";
-      th.textContent = row.label;
-      tr.appendChild(th);
-
-      var value = document.createElement("td");
-      value.className = "value";
-      value.textContent = row.text;
-      if (row.text === "Not recorded") value.classList.add("not-recorded");
-      if (row.flag) {
-        var flag = document.createElement("span");
-        flag.className = "flag";
-        flag.textContent = (row.flag === "High" ? "\u25B2 " : "\u25BC ") + row.flag;
-        value.appendChild(document.createElement("br"));
-        value.appendChild(flag);
-      }
-      tr.appendChild(value);
-
-      var dateCell = document.createElement("td");
-      if (row.date) {
-        var time = document.createElement("time");
-        time.dateTime = row.date;
-        time.textContent = formatDate(row.date);
-        dateCell.appendChild(time);
-      } else {
-        dateCell.textContent = row.text === "Not recorded" ? "—" : "No date";
-      }
-      tr.appendChild(dateCell);
-      return tr;
+    // Converts a weight valueQuantity to pounds. Handles kg and lb; returns
+    // null for anything else.
+    function toPounds(quantity) {
+      if (!hasValue(quantity)) return null;
+      var unit = unitOf(quantity).toLowerCase();
+      var value = Number(quantity.value);
+      if (unit === "kg") return value * 2.20462;
+      if (unit === "lb" || unit === "[lb_av]") return value;
+      return null;
     }
 
-    // Shown when the Observation search fails (for example, the scope was not
-    // granted). The student should still see the identity card, plus a plain
-    // message in the Recent results section.
     function showResultsError(error) {
       document.getElementById("results-status").hidden = true;
       var box = document.getElementById("results-error");
       box.textContent = "";
-      var title = document.createElement("strong");
-      title.textContent = "We could not load your results.";
-      var detail = document.createElement("span");
-      detail.textContent = isPermissionError(error)
-        ? " The app may not have permission to read observations. Sign out, then sign in again."
-        : " The sandbox did not answer. Try reloading the page in a moment.";
-      box.appendChild(title);
-      box.appendChild(detail);
+      box.appendChild(el("strong", null, "We could not load your results."));
+      box.appendChild(el("span", null, isPermissionError(error)
+        ? " The app may not have permission to read observations. Log out, then sign in again."
+        : " The sandbox did not answer. Try reloading the page in a moment."));
       box.hidden = false;
       if (window.console) console.error(error);
     }
 
-    // Keeps only Observations whose code.coding[] includes this LOINC code,
-    // or any of the codes when given a list (for example both LDL codes).
+    // Print button: opens the browser's print window (choose "Save as PDF"
+    // to save a file). The printout hides buttons and adds the print date.
+    document.getElementById("print-button").addEventListener("click", function () {
+      document.getElementById("printed-on").textContent =
+        "Printed " + new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+      window.print();
+    });
+
+    // Larger text button: switches the page to bigger text and back. The
+    // choice is remembered in this browser (localStorage) when allowed.
+    var textSizeButton = document.getElementById("text-size-button");
+    function setLargeText(on) {
+      document.documentElement.classList.toggle("large-text", on);
+      textSizeButton.setAttribute("aria-pressed", on ? "true" : "false");
+      document.getElementById("text-size-label").textContent = on ? "Normal text" : "Larger text";
+      try { localStorage.setItem("largeText", on ? "1" : "0"); } catch (e) { /* storage blocked */ }
+    }
+    textSizeButton.addEventListener("click", function () {
+      setLargeText(!document.documentElement.classList.contains("large-text"));
+    });
+    try { if (localStorage.getItem("largeText") === "1") setLargeText(true); } catch (e) { /* ignore */ }
+
+    // ---------- Small helpers ----------
+
+    function el(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    // Keeps only Observations whose code.coding[] includes this LOINC code.
     function withCode(observations, code) {
-      var codes = Array.isArray(code) ? code : [code];
       return observations.filter(function (observation) {
-        return codes.some(function (one) { return hasCode(observation.code, one); });
+        return ((observation.code && observation.code.coding) || []).some(function (coding) {
+          return coding.code === code && (!coding.system || coding.system === LOINC);
+        });
       });
     }
 
-    // True when a CodeableConcept has a LOINC coding with this code.
-    function hasCode(codeable, code) {
-      return ((codeable && codeable.coding) || []).some(function (coding) {
-        return coding.code === code && (!coding.system || coding.system === LOINC);
-      });
-    }
-
-    // Picks the most recent Observation by effectiveDateTime (or issued).
-    // Returns undefined when the list is empty.
+    // Picks the most recent Observation by its result date.
     function latest(observations) {
       return observations.slice().sort(function (a, b) {
         return timeOf(observationDate(b)) - timeOf(observationDate(a));
@@ -553,10 +666,6 @@
         || null;
     }
 
-    function newest(dates) {
-      return dates.filter(Boolean).sort(function (a, b) { return timeOf(b) - timeOf(a); })[0];
-    }
-
     function timeOf(value) {
       var time = value ? Date.parse(value) : NaN;
       return isNaN(time) ? -Infinity : time;
@@ -566,170 +675,50 @@
       return !!quantity && quantity.value !== undefined && quantity.value !== null && quantity.value !== "";
     }
 
-    // Reads valueQuantity.unit (or .code). Sandbox data often uses the UCUM
-    // spelling "mm[Hg]"; patients see the familiar "mmHg" instead.
+    // Reads valueQuantity.unit (or .code), shown in a familiar spelling.
     function unitOf(quantity) {
       var unit = (quantity && (quantity.unit || quantity.code)) || "";
-      if (unit === "mm[Hg]") return "mmHg";
       if (unit === "kg/m2") return "kg/m\u00B2";
       return unit;
     }
 
-    // Shows valueQuantity as "number unit", with the number rounded to a
-    // whole number for display only (the Observation itself is not changed).
-    // You should see, for example, "176 cm" or "70 mg/dL", or "Not recorded".
-    function formatQuantity(quantity, decimals) {
-      if (!hasValue(quantity)) return "Not recorded";
-      var unit = unitOf(quantity);
-      return roundForDisplay(quantity.value, decimals) + (unit ? " " + unit : "");
-    }
-
-    // Rounds a number to the nearest whole number for display, for example
-    // 175.8 becomes 176. Anything that is not a number is shown as it is.
+    // Rounds for display only; the Observation itself is not changed.
     function roundForDisplay(value, decimals) {
       var number = Number(value);
       if (!isFinite(number)) return String(value);
       return decimals ? number.toFixed(decimals) : String(Math.round(number));
     }
 
-    // Makes the initials for the badge from the name shown on the page, for
-    // example "Jane Testpatient" -> "JT". Uses letters only, so sandbox names
-    // with numbers in them still work. Returns "" when there is no name.
+    // Makes initials from the displayed name, e.g. "Ervin Cummings" -> "EC".
     function initialsOf(name) {
       if (!name || name === "Name not recorded") return "";
       var words = name.split(/\s+/).map(function (word) {
         return word.replace(/[^A-Za-z\u00C0-\u024F]/g, "");
       }).filter(Boolean);
       if (!words.length) return "";
-      var first = words[0].charAt(0);
-      var last = words.length > 1 ? words[words.length - 1].charAt(0) : "";
-      return (first + last).toUpperCase();
+      return (words[0].charAt(0) + (words.length > 1 ? words[words.length - 1].charAt(0) : "")).toUpperCase();
     }
 
-    // Returns up to 3 of the newest Observations that have a value, skipping
-    // repeats with the same date. Nothing is shown from this function directly.
-    function lastReadings(observations, count) {
-      var seen = {};
-      return observations
-        .filter(function (obs) { return hasValue(obs.valueQuantity); })
-        .sort(function (a, b) { return timeOf(observationDate(b)) - timeOf(observationDate(a)); })
-        .filter(function (obs) {
-          var d = (observationDate(obs) || "").slice(0, 10);
-          if (seen[d]) return false;
-          seen[d] = true;
-          return true;
-        })
-        .slice(0, count || 3);
-    }
-
-    // Fills one history table (date + reading) and its trend sentence, and
-    // shows that block. Used for both weight and albumin.
-    function fillHistory(prefix, readings, formatReading, trendText) {
-      var body = document.getElementById(prefix + "-history-body");
-      body.textContent = "";
-      readings.forEach(function (obs) {
-        var row = renderRow({
-          label: observationDate(obs) ? formatDate(observationDate(obs)) : "No date",
-          text: formatReading(obs),
-          date: null,
-          flag: null
-        });
-        row.removeChild(row.lastChild); // this table has no separate date column
-        body.appendChild(row);
-      });
-      document.getElementById(prefix + "-trend").textContent = trendText;
-      document.getElementById(prefix + "-history").hidden = false;
-    }
-
-    // Weight trend: the last 3 weights and how much the newest differs from
-    // the oldest of those, in pounds and percent. Reads valueQuantity (kg).
-    // A drop of 5% or more adds a line suggesting the patient mention it,
-    // because unplanned weight loss is a common sign of poor nutrition.
-    // You should see a small table and a line such as
-    // "You have lost 6 lb (3%) since Aug 21, 2025."
-    function showWeightHistory(observations) {
-      var readings = lastReadings(observations, 3);
-      if (readings.length < 2) return;
-      var newestLb = toPounds(readings[0].valueQuantity);
-      var oldest = readings[readings.length - 1];
-      var oldestLb = toPounds(oldest.valueQuantity);
-      var since = observationDate(oldest) ? " since " + formatDate(observationDate(oldest)) : "";
-      var trend = "Your weight has stayed about the same" + since + ".";
-      if (newestLb !== null && oldestLb) {
-        var change = newestLb - oldestLb;
-        var percent = Math.round(Math.abs(change) / oldestLb * 100);
-        if (Math.abs(change) >= 1) {
-          trend = "You have " + (change < 0 ? "lost " : "gained ") + Math.round(Math.abs(change)) + " lb ("
-            + percent + "%)" + since + ".";
-        }
-        if (change < 0 && percent >= 5) {
-          trend += " A drop of 5% or more is worth mentioning to your care team.";
-        }
-      }
-      fillHistory("weight", readings, function (obs) {
-        var lb = toPounds(obs.valueQuantity);
-        return lb !== null ? Math.round(lb) + " lb" : formatQuantity(obs.valueQuantity);
-      }, trend);
-    }
-
-    // Albumin trend: the last 3 albumin results and whether the newest is up,
-    // down, or about the same (within 0.3 g/dL) compared with the oldest.
-    // You should see a small table and a line such as
-    // "Your albumin has gone down since May 27, 2018."
-    function showAlbuminHistory(observations) {
-      var readings = lastReadings(observations, 3);
-      if (readings.length < 2) return;
-      var oldest = readings[readings.length - 1];
-      var change = Number(readings[0].valueQuantity.value) - Number(oldest.valueQuantity.value);
-      var since = observationDate(oldest) ? " since " + formatDate(observationDate(oldest)) : "";
-      var trend = change >= 0.3 ? "Your albumin has gone up" + since + "."
-        : change <= -0.3 ? "Your albumin has gone down" + since + "."
-        : "Your albumin has stayed about the same" + since + ".";
-      fillHistory("albumin", readings, function (obs) {
-        return formatQuantity(obs.valueQuantity, 1);
-      }, trend);
-    }
-
-    // Print button: opens the browser's print window. Choosing "Save as PDF"
-    // there saves the summary as a file. Print styles hide the buttons and
-    // sign-out link and add the date the summary was printed.
-    document.getElementById("print-button").addEventListener("click", function () {
-      document.getElementById("printed-on").textContent =
-        "Summary printed " + new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
-      window.print();
-    });
-
-    // Larger text button: switches the whole page to bigger text and back.
-    // The choice is remembered in this browser (localStorage) when allowed.
-    var textSizeButton = document.getElementById("text-size-button");
-    function setLargeText(on) {
-      document.documentElement.classList.toggle("large-text", on);
-      textSizeButton.setAttribute("aria-pressed", on ? "true" : "false");
-      textSizeButton.textContent = on ? "A\u2212 Normal text" : "A+ Larger text";
-      try { localStorage.setItem("largeText", on ? "1" : "0"); } catch (e) { /* storage blocked: ignore */ }
-    }
-    textSizeButton.addEventListener("click", function () {
-      setLargeText(!document.documentElement.classList.contains("large-text"));
-    });
-    try { if (localStorage.getItem("largeText") === "1") setLargeText(true); } catch (e) { /* ignore */ }
-
+    // FHIR name is a list. Prefers the "official" name, then the first one,
+    // and never assumes given or family exist.
     function formatName(patient) {
-      var names = Array.isArray(patient && patient.name) ? patient.name : [];
+      var names = (patient && patient.name) || [];
       var name = names.filter(function (item) { return item && item.use === "official"; })[0] || names[0];
       if (!name) return "Name not recorded";
       if (name.text) return name.text;
-      var given = Array.isArray(name.given) ? name.given.join(" ") : "";
-      return (given + " " + (name.family || "")).trim() || "Name not recorded";
+      var parts = (name.given || []).concat(name.family ? [name.family] : []);
+      return parts.length ? parts.join(" ") : "Name not recorded";
     }
 
     function formatGender(gender) {
-      if (!gender) return "Not recorded";
+      if (!gender) return "Sex not recorded";
       return gender.charAt(0).toUpperCase() + gender.slice(1);
     }
 
-    // Shows a FHIR date or dateTime as a readable date, for example "Mar 4, 2021".
-    // A date-only value ("2021-03-04") is read as a local date so it does not shift a day.
+    // Shows a FHIR date or dateTime as a readable date, e.g. "Mar 4, 2021".
+    // A date-only value is read as a local date so it does not shift a day.
     function formatDate(value) {
+      if (!value) return "No date";
       var match = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(value);
       var date = match
         ? new Date(Number(match[1]), Number(match[2] || 1) - 1, Number(match[3] || 1))
@@ -739,13 +728,19 @@
       return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
     }
 
+    // Short chart label, e.g. "Feb 2021".
+    function shortDate(value) {
+      var date = new Date(value);
+      return isNaN(date.getTime()) ? "" : date.toLocaleDateString(undefined, { year: "numeric", month: "short" });
+    }
+
     function formatAge(birthDate) {
-      if (!birthDate) return "Not recorded";
+      if (!birthDate) return "Age not recorded";
       var parts = birthDate.split("-");
       var year = Number(parts[0]);
       var month = Number(parts[1] || 1) - 1;
       var day = Number(parts[2] || 1);
-      if (isNaN(year)) return "Not recorded";
+      if (isNaN(year)) return "Age not recorded";
       var today = new Date();
       var age = today.getFullYear() - year;
       if (today.getMonth() < month || (today.getMonth() === month && today.getDate() < day)) age -= 1;
@@ -766,15 +761,10 @@
     function showError(error) {
       var node = document.getElementById("error");
       node.textContent = "";
-      var title = document.createElement("strong");
-      title.textContent = (error && error.message) || "Something went wrong.";
-      var help = document.createElement("span");
-      help.textContent = " Your sign-in may have expired. ";
-      var link = document.createElement("a");
+      node.appendChild(el("strong", null, (error && error.message) || "Something went wrong."));
+      node.appendChild(el("span", null, " Your sign-in may have expired. "));
+      var link = el("a", null, "Sign in again");
       link.href = "./launch.html";
-      link.textContent = "Sign in again";
-      node.appendChild(title);
-      node.appendChild(help);
       node.appendChild(link);
       node.hidden = false;
       if (window.console && error && error.cause) console.error(error.cause);

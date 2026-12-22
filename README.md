@@ -30,14 +30,11 @@ No settings, accounts, or passwords are needed. The sandbox and all configuratio
      | **Ada Lovelace** | No nutrition results, so the "No nutrition results to show yet" message |
 4. The sandbox returns the browser to `index.html`. A short "Loading your record…" message appears.
 5. **A successful launch shows:**
-   - The title "Nutrition Snapshot for *[patient name]*" with the patient's initials in a circle.
-   - A "Test data only" notice.
-   - An **About you** card: name, gender, birth date, age.
-   - A **Your nutrition results** table: Weight, Height, BMI, Albumin, Hemoglobin. Each shows its value, unit, and date, or "Not recorded".
-   - **Weight: last 3 readings** and **Albumin: last 3 results**, each with a one-line trend (shown when the patient has 2 or more).
-   - A **What these results mean** card.
-   - **Print or save summary** and **A+ Larger text** buttons.
-6. To try another patient, click **Sign out** at the bottom, then open `launch.html` again.
+   - A portal-style top bar with **Nutrition Snapshot**, the patient's initials and name, and **Log out**.
+   - A patient banner: name, sex, birth date, age, with **Print** and **A+ Larger text** buttons.
+   - **Nutrition results** cards for Weight, BMI, Albumin, Hemoglobin, and Height. Each shows its value, unit, and date, or "Not recorded", plus any High/Low marker and a **ⓘ Learn more** note.
+   - **Weight** and **Albumin** cards include a small chart of up to 6 recent readings and a one-line trend.
+6. To try another patient, click **Log out**, then open `launch.html` again.
 
 "No nutrition results to show yet" (Ada Lovelace) is expected. It shows how the app handles a patient with no matching observations.
 
@@ -59,11 +56,12 @@ No settings, accounts, or passwords are needed. The sandbox and all configuratio
 | Feature | What it does |
 | --- | --- |
 | Nutrition results | Reads Observations for weight, height, BMI, albumin, and hemoglobin and shows the newest of each |
-| Weight trend | Last 3 weights, plus pounds and percent change. A drop of 5% or more suggests mentioning it to the care team |
-| Albumin trend | Last 3 albumin results and whether albumin is going up, down, or staying the same |
+| Portal-style layout | Top bar, patient banner, and result cards modeled on patient portals such as MyChart |
+| Weight chart and trend | Chart of up to 6 recent weights, with pounds and percent change. A loss of 5% or more is flagged |
+| Albumin chart and trend | Chart of up to 6 results with the 3.5 g/dL low line, and whether albumin is going up, down, or holding steady |
 | Out-of-range markers | "▲ High" / "▼ Low" labels (word + arrow, not color alone) |
 | BMI category | Shows the standard adult range in words (Underweight, Healthy, Overweight, Obesity) |
-| "What these results mean" | Short plain-language explanations of each result |
+| "Learn more" notes | A short plain-language explanation on each card, hidden until opened |
 | Patient-friendly display | Weight in lb and kg, height in ft/in and cm, dates like "Feb 15, 2021", sensible rounding |
 | Print or save summary | A clean one-page summary with the print date (or save as PDF) |
 | Initials badge and larger text | Portal-style header and a text-size toggle |
@@ -91,7 +89,7 @@ No settings, accounts, or passwords are needed. The sandbox and all configuratio
 - It finds each result by its LOINC code in `Observation.code.coding`.
 - It picks the newest result by `effectiveDateTime`, then `effectivePeriod.start`, then `issued` (`latest()`).
 - It reads `valueQuantity.value` and `.unit`, converting kg to lb and cm to ft/in for display only.
-- For trends, it takes the 3 newest dated results (`lastReadings()`) and compares the newest with the oldest (`showWeightHistory()`, `showAlbuminHistory()`).
+- For charts and trends, it takes up to 6 of the newest dated results (`lastReadings()`), draws them as an SVG line chart (`renderChart()`), and compares the newest with the oldest (`weightCard()`, `labCard()`).
 - It reads `Observation.interpretation` and `Observation.referenceRange` for the High/Low markers (`rangeFlag()`). It reads `Patient.gender` for the hemoglobin guideline.
 
 ## Requirement 3: SMART workflow and settings
@@ -110,24 +108,24 @@ No settings, accounts, or passwords are needed. The sandbox and all configuratio
 
 ## Requirement 4: Accurate and understandable information
 
-- **Presentation:** identity first, then results, trends, and explanations. Each result shows the number and unit together with its date. High/Low markers use a word and an arrow, so they don't rely on color alone. The layout works at phone width and in print.
-- **Missing data:** a missing value shows **"Not recorded"**. A missing date shows "No date". A missing name shows "Name not recorded". FHIR `name` is treated as a list that may be empty. Trend sections only appear when there are at least 2 readings. If the patient has no matching observations, the app says so instead of showing an empty table. A failed request shows a plain-language error, and the patient's identity stays on screen.
+- **Presentation:** a patient banner, then one card per result. Each card shows the number and unit together with its date. Charts have a text label that lists every reading, for screen readers. High/Low markers use a word and an arrow, so they don't rely on color alone. The layout works at phone width and in print.
+- **Missing data:** a missing value shows **"Not recorded"**. A missing date shows "No date". A missing name shows "Name not recorded". FHIR `name` is treated as a list that may be empty. Charts and trends only appear when there are at least 2 readings. If the patient has no matching observations, the app says so instead of showing an empty table. A failed request shows a plain-language error, and the patient's identity stays on screen.
 - **Not recorded ≠ normal:** a missing result is never shown as normal or zero. The page states that it does **not** show conditions, medicines, allergies, or nutrition orders, so their absence does not mean the patient has none.
 - **How markers are decided:** the lab's own interpretation (H/L) comes first, then the result's reference range, then general adult guidelines:
   - Albumin below 3.5 g/dL is Low.
   - BMI below 18.5 is Low.
   - Hemoglobin outside 13.5–17.5 g/dL (men) or 12.0–15.5 g/dL (women) is Low or High.
 
-  An on-page note explains this and tells the patient to ask their care team what results mean. The "What these results mean" card notes that albumin can also be low for reasons other than nutrition.
+  An on-page note explains this and tells the patient to ask their care team what results mean. The albumin "Learn more" note says that albumin can also be low for reasons other than nutrition.
 - **Dates matter:** every result shows its own date, because synthetic records can be years old.
 
 ## Requirement 5: Responsible development
 
-- **Synthetic data:** the app only connects to the SMART Health IT sandbox, which holds made-up patients. A "Test data only" notice appears on the page. No real patient data was used anywhere.
-- **Secret protection:** this is a public client with **no client secret**, and the client ID is public by design. Access tokens are created at runtime, kept only in the browser's `sessionStorage` by `fhirclient`, and cleared on **Sign out**. No tokens, passwords, or keys are committed to this repository or shown in the recording.
+- **Synthetic data:** the app only connects to the SMART Health IT sandbox, which holds made-up patients. A line under the patient banner states that the app uses synthetic sandbox patients. No real patient data was used anywhere.
+- **Secret protection:** this is a public client with **no client secret**, and the client ID is public by design. Access tokens are created at runtime, kept only in the browser's `sessionStorage` by `fhirclient`, and cleared on **Log out**. No tokens, passwords, or keys are committed to this repository or shown in the recording.
 - **Limitations:**
   - Shows 5 measurements and reads only Patient and Observation. It does not show nutrition orders (for example the TPN formula), conditions, medications, or allergies.
-  - Trends use only the 3 newest results. Searches are capped at 50 results each.
+  - Charts and trends use up to the 6 newest results. Searches are capped at 50 results each.
   - Guideline markers are general adult values. They don't account for age, kidney disease, fluid status, or personal targets, and they are not medical advice.
   - Albumin is an imperfect nutrition marker, since illness and inflammation also lower it. The app says so.
   - Works with the SMART Health IT sandbox only. A real EHR would need its own client registration and redirect URI.
