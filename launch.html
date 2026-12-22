@@ -18,8 +18,18 @@
     // because the launch type is patient-standalone (the 3 below).
     // A different iss on the query string wins, so the SMART Launcher can
     // still start this same page.
+    // The second value lists the synthetic patients offered at sign-in:
+    // Ervin Cummings (full nutrition record with trends), Bret Hayes
+    // (partial), Abdul Koepp (no albumin), and Ada Lovelace (no nutrition
+    // results), so every display state can be seen.
+    var demoPatients = [
+      "b788d779-2f34-4648-839d-a16eb638ce0c",
+      "2a89ee40-606f-4df2-9e77-80aeb1304f4f",
+      "018f428e-34f6-4707-8009-5ad742f901e7",
+      "5153285"
+    ].join(",");
     var launchOptions = [
-      3, "", "", "AUTO",
+      3, demoPatients, "", "AUTO",
       0, 0, 0,
       "", "", "", "", "", "", "",
       0, 1, ""
