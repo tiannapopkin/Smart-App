@@ -90,6 +90,7 @@
     .history h3 { font-size: 1.05rem; margin: 0 0 0.25rem; }
     .trend { margin: 0 0 0.5rem; color: var(--muted); }
 
+    .demo-notice { margin: 0 0 1.5rem; padding: 0.6rem 0.9rem; border: 1px solid var(--border); border-left: 6px solid var(--link); border-radius: 6px; background: var(--surface); font-size: 0.95rem; }
     .print-only { display: none; }
 
     @media print {
@@ -137,6 +138,7 @@
         <button type="button" id="text-size-button" aria-pressed="false">A+ Larger text</button>
       </div>
       <p class="print-only" id="printed-on"></p>
+      <p class="demo-notice"><strong>Test data only.</strong> This demo shows made-up (synthetic) patients from the SMART Health IT sandbox. It is not for real medical decisions.</p>
 
       <section class="card" aria-labelledby="identity-heading">
         <h2 id="identity-heading">About you</h2>
@@ -181,7 +183,7 @@
             <tbody id="bp-history-body"></tbody>
           </table>
         </div>
-        <p id="results-note" class="note" hidden>These results are for your information. A “High” or “Low” marker uses the range from your record, or general adult guidelines when your record has none. Ask your care team what your results mean for you.</p>
+        <p id="results-note" class="note" hidden>These results are for your information. A “High” or “Low” marker uses the range from your record, or general adult guidelines when your record has none. This page only shows height, blood pressure, and cholesterol. It does not show conditions, medicines, or allergies, so their absence here does not mean you have none. Ask your care team what your results mean for you.</p>
       </section>
 
       <p class="actions"><a href="./" id="sign-out">Sign out</a></p>
