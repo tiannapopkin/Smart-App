@@ -20,7 +20,7 @@ Screenshots show the synthetic sandbox patient Ervin Cummings.
 | First URL to open | `https://tiannapopkin.github.io/Smart-App/launch.html` |
 | Sandbox | SMART Health IT R4 sandbox (`launch.smarthealthit.org`). No launcher setup is needed: `launch.html` already contains the sandbox settings. |
 | Launch mode | Patient standalone launch (sandbox launch type `3`) |
-| Settings to enter | None. All configuration is public and already in `launch.html` (see Requirement 3). |
+| Setup needed | **None.** Open the link, choose a patient, and approve. All settings are built in (see Requirement 3). |
 
 Steps:
 
