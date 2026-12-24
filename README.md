@@ -30,8 +30,8 @@ Steps:
    | Demo patient | What you will see |
    | --- | --- |
    | **Mr. Ervin Cummings** | Full record with charts and trends (start here) |
-   | **Mr. Bret Abdul Hayes** | Partial record: some labs missing |
-   | **Mr. Abdul Koepp** | Albumin "Not recorded" and most labs listed as "No results on file" |
+   | **Mr. Bret Abdul Hayes** | Partial record: most labs have only one result, so they show no chart or trend |
+   | **Mr. Abdul Koepp** | Missing labs: "No results on file for: Albumin, ALT (liver)", and no albumin line in the visit summary |
    | **Ada Lovelace** | No nutrition results, so the empty-state message |
 
 3. On **Authorize App Launch**, review the requested permissions and select **Approve**.
@@ -122,7 +122,7 @@ Flow: `launch.html` → sandbox patient login and approval → redirect to `inde
 
 - **Presentation:** patient-facing labels (Weight, Albumin, "BUN (urea nitrogen)"), dates such as "Feb 15, 2021", and the number and unit always shown together with the result's own date.
 - **Markers:** "▲ High" and "▼ Low" use a word and an arrow, so they don't rely on color alone. The visit summary words these neutrally ("Ask about your hemoglobin result…"). A footnote explains how markers are decided, and Learn more notes explain each test.
-- **Missing data:** a missing value shows **"Not recorded"**. Labs with no results are listed as "No results on file for: …" rather than hidden. A patient with no nutrition results sees an empty-state message, not a blank page. Charts and trends only appear with at least 2 readings. FHIR `name` is treated as a list that may be empty.
+- **Missing data:** a biometric with no value shows **"Not recorded"**. Labs with no results are listed by name as "No results on file for: …" rather than silently left out (see Abdul Koepp), and the visit summary suggests asking whether they should be checked. A patient with no nutrition results sees an empty-state message, not a blank page. Charts and trends only appear with at least 2 readings. FHIR `name` is treated as a list that may be empty.
 - **Not recorded ≠ none:** the page states that conditions, medicines, allergies, and nutrition orders are not shown, *"which does not mean you have none."* The shared IPS marks those sections "Not included in this summary" (`emptyReason` = `unavailable`), never "no known allergies".
 - **Old results:** synthetic records can be years old. Every result shows its date, and the visit summary says when the newest result is over a year old and suggests asking when labs are next due.
 - **Data quality:** the sandbox records total protein (LOINC 2885-2) in the wrong unit (for example "77.9 g/dL", when the normal range is about 6–8 g/dL). Showing it would mislead a patient, so the app leaves total protein out.
