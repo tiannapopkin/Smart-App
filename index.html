@@ -1368,19 +1368,22 @@
     function friendlyError(message, cause) {
       var error = new Error(message);
       error.cause = cause;
+      error.friendly = true;
       return error;
     }
 
     function showError(error) {
       var node = document.getElementById("error");
       node.textContent = "";
-      node.appendChild(el("strong", null, (error && error.message) || "Something went wrong."));
+      // Our own messages are already plain language; anything else (for
+      // example an error from the sign-in library) gets a plain sentence.
+      node.appendChild(el("strong", null, error && error.friendly ? error.message : "We couldn't finish signing you in."));
       node.appendChild(el("span", null, " Your sign-in may have expired. "));
       var link = el("a", null, "Sign in again");
       link.href = "./launch.html";
       node.appendChild(link);
       node.hidden = false;
-      if (window.console && error && error.cause) console.error(error.cause);
+      if (window.console && error) console.error(error.cause || error);
     }
   </script>
 </body>

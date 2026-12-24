@@ -209,17 +209,17 @@ sequenceDiagram
   participant R as Recipient + SHL viewer
 
   P->>L: Open launch.html
-  L->>A: authorize(), launch type 3, launch/patient + patient/* scopes
+  L->>A: authorize() with launch type 3 and patient scopes
   A-->>P: Patient login (4 demo patients) + approve scopes
-  A->>I: Redirect to index.html with ?code
-  I->>A: Exchange code (+ PKCE verifier) for token
+  A->>I: Redirect to index.html with a one-time code
+  I->>A: Exchange code and PKCE verifier for token
   A-->>I: access_token + patient id (launch context)
 
   Note over I,F: Load the record
-  I->>F: GET Patient/{id}
+  I->>F: GET Patient by id
   F-->>I: Patient
   loop Each biometric and lab (11 searches)
-    I->>F: GET Observation?patient={id}&code=loinc|...&_sort=-date
+    I->>F: GET Observation by patient + LOINC code, newest first
     F-->>I: Observations
   end
   I->>I: Cards, charts, visit summary, Latest results
@@ -227,12 +227,12 @@ sequenceDiagram
   Note over P,R: Share with your care team
   P->>I: Create link and QR code
   I->>I: Build IPS document Bundle
-  I->>J: CompactEncrypt(Bundle), alg=dir, enc=A256GCM
+  I->>J: Encrypt Bundle (JWE, A256GCM)
   J-->>I: JWE (random 32-byte key stays in browser)
   I->>V: POST /api/shl
-  V-->>I: { id, managementToken }
-  I->>V: POST /api/shl/{id}/file (Bearer token, JWE)
-  I-->>P: QR code + viewer link (key after #)
+  V-->>I: link id + management token
+  I->>V: POST encrypted file (with management token)
+  I-->>P: QR code + viewer link (key kept after the hash)
   P->>R: Recipient scans QR
   R->>V: Fetch encrypted file
   R->>R: Decrypt with key from link, show summary
