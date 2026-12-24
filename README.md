@@ -165,6 +165,10 @@ Flow: `launch.html` → sandbox patient login and approval → redirect to `inde
 
 **What the recipient sees:** scanning the QR code opens the SMART Health Card viewer, which fetches the encrypted file, decrypts it with the key in the link, and shows the patient's name, date of birth, and results with dates.
 
+| Patient creates a link and QR code | Recipient's view after scanning |
+| --- | --- |
+| ![Share with your care team card showing a QR code and health link](docs/screenshots/share.jpg) | ![SMART Health Card viewer showing the International Patient Summary with vital signs and lab results](docs/screenshots/viewer.jpg) |
+
 **How it reduces repeated data entry:** instead of a patient recalling their weight and recent labs on an intake clipboard, a new dietitian, home infusion pharmacy, or clinic scans one code and receives structured, standards-based data (IPS and LOINC) that their system can display or import.
 
 **What works now and what is planned:** creating, encrypting, hosting, QR display, and viewing all work with synthetic data. Shared values are rounded to the same decimals the app shows. Demo-server links are removed after a while, so a new link is created for each test. Planned improvements: a passcode and expiry on the link, letting the patient choose which results to include, adding nutrition orders and medications to the IPS, and hosting files on a server the app controls.
@@ -188,7 +192,7 @@ In a real care setting, Nutrition Snapshot would need more than the sandbox can 
 | --- | --- |
 | `launch.html` | Starts patient standalone sign-in with `FHIR.oauth2.authorize()`. |
 | `index.html` | Redirect target and the whole app: sign-in completion, data requests, tabs, cards, charts, visit summary, health link. |
-| `docs/screenshots/` | Screenshots used in this README. |
+| `docs/screenshots/` | Screenshots used in this README (synthetic data). |
 | `health.html` | Static hosting check. |
 | `launch/launch.html` | Starter-app patient-picker page, not used by this app's main flow. |
 | `prompts/` | The course prompt used to start the Observation work. |
