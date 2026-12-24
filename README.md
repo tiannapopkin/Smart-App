@@ -1,11 +1,17 @@
 # Nutrition Snapshot
 
-A patient-facing SMART on FHIR app for **people receiving nutrition support**, such as home parenteral nutrition (TPN), IDPN during dialysis, or tube feeding. After sign-in, the patient sees their **biometrics** and the **labs nutrition teams monitor**, with trends, plain-language explanations, and a **"For your next visit"** summary. They can **share it with a new provider through a SMART Health Link and QR code** instead of filling in intake forms.
+A patient-facing SMART on FHIR app for **people receiving nutrition support**, such as IV (parenteral) nutrition or tube feeding. After sign-in, the patient sees their **biometrics** and the **labs nutrition teams monitor**, with trends, plain-language explanations, and a **"For your next visit"** summary. They can **share it with a new provider through a SMART Health Link and QR code** instead of filling in intake forms.
 
 It runs as static files on GitHub Pages against the SMART Health IT R4 sandbox, which holds **synthetic patients only**.
 
 - **App:** https://tiannapopkin.github.io/Smart-App/launch.html
 - **Repository:** https://github.com/tiannapopkin/Smart-App
+
+| Summary tab | Labs tab (chart tooltip) | Phone |
+| --- | --- | --- |
+| ![Summary tab with For your next visit and Latest results](docs/screenshots/summary.png) | ![Labs tab with albumin chart and tooltip](docs/screenshots/labs.png) | ![Summary tab at phone width](docs/screenshots/phone.png) |
+
+Screenshots show the synthetic sandbox patient Ervin Cummings.
 
 ## Launch instructions
 
@@ -39,8 +45,8 @@ Steps:
 
 ## Requirement 1: Working app and clear purpose
 
-**Who it is for:** patients on nutrition support, and the family members who help them.
-**Problem:** nutrition support is monitored through regular weights and lab work, but patients rarely see those numbers together or understand them. Falling albumin or weight loss can go unnoticed between visits, and every new provider asks the patient to recall the same results again.
+**Who it is for:** patients on nutrition support, and the caregivers who help them.
+**Problem:** patients on nutrition support are monitored with frequent weights and lab work, but they rarely see those results together or understand them. Their information is spread across several care teams (doctors, specialists, dietitians, pharmacists, home health nurses), so the patient becomes the messenger, repeating the same history on every intake form. Warning signs such as unplanned weight loss or falling albumin can go unnoticed between visits.
 **What the user can do:**
 
 - See their latest **biometrics** (weight, BMI, height) and **recent labs** (albumin, hemoglobin, glucose, triglycerides, potassium, BUN, creatinine, ALT) as cards with value, unit, and date.
@@ -141,7 +147,7 @@ Flow: `launch.html` → sandbox patient login and approval → redirect to `inde
   - Magnesium, phosphorus, and prealbumin are also monitored during nutrition support, but the sandbox has no results for them. Total protein is excluded because of the unit error above.
   - Guideline markers are general adult values. They don't account for age, kidney disease, fluid status, or personal targets, and they are not medical advice. Albumin is an imperfect nutrition marker, as the app explains.
   - Searches return up to 50 results per test.
-  - The Health Link uses the public demonstration server `api.vaxx.link` and the public viewer `viewer.tcpdev.org`. The link has no passcode or expiry, and anyone holding it can view the summary. A real deployment would host its own encrypted files, with a passcode and expiry.
+  - The Health Link uses the public demonstration server `api.vaxx.link` and the public viewer `viewer.tcpdev.org`. A link can be opened many times, but the demo server removes links after a while (a link created on Dec 21, 2026 was gone by Dec 23), so create a new link when testing. Links have no passcode, and anyone holding one can view the summary. A real deployment would host its own encrypted files, with a passcode and a set expiry.
   - Sandbox only. A real EHR would need its own client registration and redirect URI.
 
 ## Requirement 6: "Kill the Clipboard" feature
@@ -161,7 +167,20 @@ Flow: `launch.html` → sandbox patient login and approval → redirect to `inde
 
 **How it reduces repeated data entry:** instead of a patient recalling their weight and recent labs on an intake clipboard, a new dietitian, home infusion pharmacy, or clinic scans one code and receives structured, standards-based data (IPS and LOINC) that their system can display or import.
 
-**What works now and what is planned:** creating, encrypting, hosting, QR display, and viewing all work with synthetic data. Planned improvements: a passcode and expiry on the link, letting the patient choose which results to include, adding nutrition orders and medications to the IPS, and hosting files on a server the app controls.
+**What works now and what is planned:** creating, encrypting, hosting, QR display, and viewing all work with synthetic data. Shared values are rounded to the same decimals the app shows. Demo-server links are removed after a while, so a new link is created for each test. Planned improvements: a passcode and expiry on the link, letting the patient choose which results to include, adding nutrition orders and medications to the IPS, and hosting files on a server the app controls.
+
+## Real-world next steps
+
+In a real care setting, Nutrition Snapshot would need more than the sandbox can show:
+
+- **Results from every source.** Patients get labs at hospitals, clinics, outside labs, and through their home care team. A real version would connect to each of the patient's providers and combine the results in one view.
+- **Personal goals.** Targets for weight and labs are set by each patient's care team. The app would show those goals (the FHIR Goal resource) instead of general adult guidelines.
+- **The full nutrition picture.** It would add the nutrition order itself (formula, rate, calories), medications, and labs such as magnesium, phosphorus, and prealbumin.
+- **Context for weights.** Weight changes can reflect fluid shifts or illness, not only nutrition. Showing how and when a weight was taken would help avoid misleading trends.
+- **Two-way updates.** Patients could add home readings, such as daily weights, and the care team could be alerted to meaningful changes, so everyone works from current information instead of a one-time snapshot.
+- **Caregiver access.** Family members who help with care could have their own sign-in and permissions (proxy access), instead of using the patient's.
+- **Language and readability.** Explanations in more languages and plain-language wording tested with patients.
+- **Safer sharing.** A passcode and set expiry on links, letting the patient choose what to share, and a record of who viewed it.
 
 ## Files
 
@@ -169,6 +188,7 @@ Flow: `launch.html` → sandbox patient login and approval → redirect to `inde
 | --- | --- |
 | `launch.html` | Starts patient standalone sign-in with `FHIR.oauth2.authorize()`. |
 | `index.html` | Redirect target and the whole app: sign-in completion, data requests, tabs, cards, charts, visit summary, health link. |
+| `docs/screenshots/` | Screenshots used in this README. |
 | `health.html` | Static hosting check. |
 | `launch/launch.html` | Starter-app patient-picker page, not used by this app's main flow. |
 | `prompts/` | The course prompt used to start the Observation work. |
@@ -220,6 +240,6 @@ sequenceDiagram
 
 ## How this was built
 
-I started from the Break the Code starter app and used AI-assisted coding ("vibe coding"), beginning with the course prompt. I then directed each change myself. I chose the nutrition-support focus from my work with parenteral nutrition patients, picked the biometrics and labs, shaped the wording and layout (modeled on patient portals), and decided what to leave out, such as total protein. I tested each change with synthetic patients and checked which sandbox patients have nutrition data.
+I started from the Break the Code starter app and used AI-assisted coding ("vibe coding"), beginning with the course prompt. I then directed each change myself. I chose the nutrition-support focus because these patients rely on frequent weights and labs shared across several care teams, then picked the biometrics and labs, shaped the wording and layout (modeled on patient portals), and decided what to leave out, such as total protein. I tested each change with synthetic patients and checked which sandbox patients have nutrition data.
 
 References: [SMART App Launch](https://hl7.org/fhir/smart-app-launch/) · [FHIR R4](https://hl7.org/fhir/R4/) · [International Patient Summary](https://hl7.org/fhir/uv/ips/) · [SMART Health Links](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html) · [CMS Kill the Clipboard](https://www.cms.gov/health-tech-ecosystem/early-adopters/kill-the-clipboard)

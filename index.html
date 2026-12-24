@@ -1146,6 +1146,11 @@
         if (!newest) return;
         var obs = JSON.parse(JSON.stringify(newest));
         obs.subject = { reference: patientEntry.fullUrl };
+        // Round the shared value to the same decimals the app shows, so the
+        // recipient's viewer shows "100.2 kg" rather than "100.20453822546796 kg".
+        if (hasValue(obs.valueQuantity) && isFinite(Number(obs.valueQuantity.value))) {
+          obs.valueQuantity.value = Number(Number(obs.valueQuantity.value).toFixed(shareDecimals(key)));
+        }
         (key === "weight" || key === "bmi" || key === "height" ? vitals : labs).push(ipsEntry(obs));
       });
       var notIncluded = function (title, code) {
@@ -1184,6 +1189,13 @@
         timestamp: new Date().toISOString(),
         entry: [composition, patientEntry].concat(vitals, labs)
       };
+    }
+
+    // Decimals kept for each value in the shared summary: one for weight,
+    // height, and BMI, and the same as the app's card for each lab.
+    function shareDecimals(key) {
+      var lab = LABS.filter(function (item) { return item.key === key; })[0];
+      return lab ? lab.decimals : 1;
     }
 
     function ipsEntry(resource) {
