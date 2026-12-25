@@ -36,7 +36,6 @@
    }
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000001",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -75,10 +74,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000001"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000002",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -117,10 +116,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000002"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000003",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -159,10 +158,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000003"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000004",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -201,10 +200,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000004"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000005",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -243,10 +242,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000005"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000006",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -285,10 +284,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000006"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000007",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -327,10 +326,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000007"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000008",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -369,10 +368,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000008"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000009",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -411,10 +410,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000009"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000010",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -453,10 +452,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000010"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000011",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -495,10 +494,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000011"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000012",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -537,10 +536,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000012"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000013",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -579,10 +578,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000013"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000014",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -621,10 +620,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000014"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000015",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -663,10 +662,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000015"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000016",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -705,10 +704,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000016"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000017",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -747,10 +746,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000017"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000018",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -789,10 +788,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000018"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000019",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -831,10 +830,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000019"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000020",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -873,10 +872,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000020"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000021",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -915,10 +914,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000021"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000022",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -957,10 +956,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000022"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000023",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -999,10 +998,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000023"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000024",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -1041,10 +1040,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000024"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000025",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -1083,10 +1082,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000025"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000026",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -1125,10 +1124,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000026"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000027",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -1167,10 +1166,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000027"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000028",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -1209,10 +1208,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000028"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000029",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -1251,10 +1250,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000029"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000030",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -1320,10 +1319,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000030"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000031",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -1389,10 +1388,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000031"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000032",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -1458,10 +1457,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000032"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000033",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -1527,10 +1526,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000033"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000034",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -1596,10 +1595,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000034"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000035",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -1665,10 +1664,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000035"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000036",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -1734,10 +1733,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000036"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000037",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -1803,10 +1802,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000037"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000038",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -1872,10 +1871,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000038"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000039",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -1941,10 +1940,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000039"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000040",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -2010,10 +2009,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000040"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000041",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -2079,10 +2078,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000041"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000042",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -2148,10 +2147,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000042"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000043",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -2217,10 +2216,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000043"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000044",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -2286,10 +2285,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000044"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000045",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -2355,10 +2354,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000045"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000046",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -2424,10 +2423,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000046"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000047",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -2493,10 +2492,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000047"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000048",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -2562,10 +2561,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000048"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000049",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -2631,10 +2630,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000049"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000050",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -2700,10 +2699,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000050"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000051",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -2769,10 +2768,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000051"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000052",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -2838,10 +2837,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000052"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000053",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -2907,10 +2906,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000053"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000054",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -2970,10 +2969,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000054"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000055",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -3033,10 +3032,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000055"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000056",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -3096,10 +3095,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000056"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000057",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -3159,10 +3158,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000057"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000058",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -3222,10 +3221,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000058"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000059",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -3285,10 +3284,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000059"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000060",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -3348,10 +3347,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000060"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000061",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -3411,10 +3410,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000061"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000062",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -3480,10 +3479,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000062"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000063",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -3549,10 +3548,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000063"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000064",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -3618,10 +3617,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000064"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000065",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -3687,10 +3686,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000065"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000066",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -3756,10 +3755,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000066"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000067",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -3825,10 +3824,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000067"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000068",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -3894,10 +3893,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000068"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000069",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -3963,10 +3962,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000069"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000070",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -4032,10 +4031,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000070"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000071",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -4101,10 +4100,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000071"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000072",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -4170,10 +4169,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000072"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000073",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -4239,10 +4238,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000073"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000074",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -4308,10 +4307,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000074"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000075",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -4377,10 +4376,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000075"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000076",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -4446,10 +4445,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000076"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000077",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -4515,10 +4514,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000077"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000078",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -4584,10 +4583,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000078"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000079",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -4653,10 +4652,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000079"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000080",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -4722,10 +4721,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000080"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000081",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -4791,10 +4790,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000081"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000082",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -4860,10 +4859,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000082"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000083",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -4929,10 +4928,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000083"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000084",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -4998,10 +4997,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000084"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000085",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -5067,10 +5066,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000085"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000086",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -5136,10 +5135,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000086"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000087",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -5205,10 +5204,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000087"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000088",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -5274,10 +5273,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000088"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000089",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -5343,10 +5342,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000089"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000090",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -5412,10 +5411,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000090"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000091",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -5481,10 +5480,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000091"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000092",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -5550,10 +5549,10 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000092"
   },
   {
-   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000093",
    "resource": {
     "resourceType": "Observation",
     "status": "final",
@@ -5619,7 +5618,1740 @@
    "request": {
     "method": "POST",
     "url": "Observation"
-   }
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000093"
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "19123-9",
+       "display": "Magnesium [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Magnesium [Mass/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "effectiveDateTime": "2026-01-13T09:30:00-05:00",
+    "issued": "2026-01-13T15:00:00-05:00",
+    "valueQuantity": {
+     "value": 2.0,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 1.7,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      },
+      "high": {
+       "value": 2.2,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "Observation"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000094"
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "19123-9",
+       "display": "Magnesium [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Magnesium [Mass/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "effectiveDateTime": "2026-03-03T09:30:00-05:00",
+    "issued": "2026-03-03T15:00:00-05:00",
+    "valueQuantity": {
+     "value": 1.9,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 1.7,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      },
+      "high": {
+       "value": 2.2,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "Observation"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000095"
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "19123-9",
+       "display": "Magnesium [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Magnesium [Mass/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "effectiveDateTime": "2026-04-21T09:30:00-05:00",
+    "issued": "2026-04-21T15:00:00-05:00",
+    "valueQuantity": {
+     "value": 1.9,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 1.7,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      },
+      "high": {
+       "value": 2.2,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "Observation"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000096"
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "19123-9",
+       "display": "Magnesium [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Magnesium [Mass/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "effectiveDateTime": "2026-06-09T09:30:00-05:00",
+    "issued": "2026-06-09T15:00:00-05:00",
+    "valueQuantity": {
+     "value": 1.8,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 1.7,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      },
+      "high": {
+       "value": 2.2,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "Observation"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000097"
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "19123-9",
+       "display": "Magnesium [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Magnesium [Mass/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "effectiveDateTime": "2026-07-28T09:30:00-05:00",
+    "issued": "2026-07-28T15:00:00-05:00",
+    "valueQuantity": {
+     "value": 1.6,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 1.7,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      },
+      "high": {
+       "value": 2.2,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "L",
+        "display": "Low"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "Observation"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000098"
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "19123-9",
+       "display": "Magnesium [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Magnesium [Mass/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "effectiveDateTime": "2026-09-15T09:30:00-05:00",
+    "issued": "2026-09-15T15:00:00-05:00",
+    "valueQuantity": {
+     "value": 1.8,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 1.7,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      },
+      "high": {
+       "value": 2.2,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "Observation"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000099"
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "19123-9",
+       "display": "Magnesium [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Magnesium [Mass/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "effectiveDateTime": "2026-11-03T09:30:00-05:00",
+    "issued": "2026-11-03T15:00:00-05:00",
+    "valueQuantity": {
+     "value": 1.9,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 1.7,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      },
+      "high": {
+       "value": 2.2,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "Observation"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000100"
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "19123-9",
+       "display": "Magnesium [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Magnesium [Mass/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "effectiveDateTime": "2026-12-15T09:30:00-05:00",
+    "issued": "2026-12-15T15:00:00-05:00",
+    "valueQuantity": {
+     "value": 1.9,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 1.7,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      },
+      "high": {
+       "value": 2.2,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "Observation"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000101"
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2777-1",
+       "display": "Phosphate [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Phosphate [Mass/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "effectiveDateTime": "2026-01-13T09:30:00-05:00",
+    "issued": "2026-01-13T15:00:00-05:00",
+    "valueQuantity": {
+     "value": 3.4,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 2.5,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      },
+      "high": {
+       "value": 4.5,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "Observation"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000102"
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2777-1",
+       "display": "Phosphate [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Phosphate [Mass/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "effectiveDateTime": "2026-03-03T09:30:00-05:00",
+    "issued": "2026-03-03T15:00:00-05:00",
+    "valueQuantity": {
+     "value": 3.3,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 2.5,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      },
+      "high": {
+       "value": 4.5,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "Observation"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000103"
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2777-1",
+       "display": "Phosphate [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Phosphate [Mass/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "effectiveDateTime": "2026-04-21T09:30:00-05:00",
+    "issued": "2026-04-21T15:00:00-05:00",
+    "valueQuantity": {
+     "value": 3.2,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 2.5,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      },
+      "high": {
+       "value": 4.5,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "Observation"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000104"
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2777-1",
+       "display": "Phosphate [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Phosphate [Mass/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "effectiveDateTime": "2026-06-09T09:30:00-05:00",
+    "issued": "2026-06-09T15:00:00-05:00",
+    "valueQuantity": {
+     "value": 3.1,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 2.5,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      },
+      "high": {
+       "value": 4.5,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "Observation"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000105"
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2777-1",
+       "display": "Phosphate [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Phosphate [Mass/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "effectiveDateTime": "2026-07-28T09:30:00-05:00",
+    "issued": "2026-07-28T15:00:00-05:00",
+    "valueQuantity": {
+     "value": 2.3,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 2.5,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      },
+      "high": {
+       "value": 4.5,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "L",
+        "display": "Low"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "Observation"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000106"
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2777-1",
+       "display": "Phosphate [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Phosphate [Mass/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "effectiveDateTime": "2026-09-15T09:30:00-05:00",
+    "issued": "2026-09-15T15:00:00-05:00",
+    "valueQuantity": {
+     "value": 2.9,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 2.5,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      },
+      "high": {
+       "value": 4.5,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "Observation"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000107"
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2777-1",
+       "display": "Phosphate [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Phosphate [Mass/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "effectiveDateTime": "2026-11-03T09:30:00-05:00",
+    "issued": "2026-11-03T15:00:00-05:00",
+    "valueQuantity": {
+     "value": 3.2,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 2.5,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      },
+      "high": {
+       "value": 4.5,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "Observation"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000108"
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2777-1",
+       "display": "Phosphate [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Phosphate [Mass/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "effectiveDateTime": "2026-12-15T09:30:00-05:00",
+    "issued": "2026-12-15T15:00:00-05:00",
+    "valueQuantity": {
+     "value": 3.1,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 2.5,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      },
+      "high": {
+       "value": 4.5,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "Observation"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000109"
+  },
+  {
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "contained": [
+     {
+      "resourceType": "Medication",
+      "id": "tpn",
+      "code": {
+       "text": "Parenteral nutrition (TPN), compounded for home use"
+      },
+      "form": {
+       "text": "IV solution, 1,500 mL bag"
+      },
+      "ingredient": [
+       {
+        "itemCodeableConcept": {
+         "text": "Dextrose"
+        },
+        "strength": {
+         "numerator": {
+          "value": 200,
+          "unit": "g",
+          "system": "http://unitsofmeasure.org",
+          "code": "g"
+         },
+         "denominator": {
+          "value": 1,
+          "unit": "bag"
+         }
+        }
+       },
+       {
+        "itemCodeableConcept": {
+         "text": "Amino acids (protein)"
+        },
+        "strength": {
+         "numerator": {
+          "value": 75,
+          "unit": "g",
+          "system": "http://unitsofmeasure.org",
+          "code": "g"
+         },
+         "denominator": {
+          "value": 1,
+          "unit": "bag"
+         }
+        }
+       },
+       {
+        "itemCodeableConcept": {
+         "text": "Lipid emulsion (fat)"
+        },
+        "strength": {
+         "numerator": {
+          "value": 40,
+          "unit": "g",
+          "system": "http://unitsofmeasure.org",
+          "code": "g"
+         },
+         "denominator": {
+          "value": 1,
+          "unit": "bag"
+         }
+        }
+       },
+       {
+        "itemCodeableConcept": {
+         "text": "Electrolytes: sodium, potassium, calcium, magnesium, phosphate"
+        }
+       },
+       {
+        "itemCodeableConcept": {
+         "text": "Multivitamins"
+        },
+        "strength": {
+         "numerator": {
+          "value": 10,
+          "unit": "mL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mL"
+         },
+         "denominator": {
+          "value": 1,
+          "unit": "bag"
+         }
+        }
+       },
+       {
+        "itemCodeableConcept": {
+         "text": "Trace elements"
+        },
+        "strength": {
+         "numerator": {
+          "value": 1,
+          "unit": "mL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mL"
+         },
+         "denominator": {
+          "value": 1,
+          "unit": "bag"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "status": "completed",
+    "intent": "order",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+        "code": "community",
+        "display": "Community"
+       }
+      ]
+     }
+    ],
+    "medicationReference": {
+     "reference": "#tpn",
+     "display": "Parenteral nutrition (TPN), compounded for home use"
+    },
+    "subject": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "authoredOn": "2026-07-14",
+    "requester": {
+     "display": "Home nutrition support team"
+    },
+    "dosageInstruction": [
+     {
+      "text": "Infuse 1,500 mL through your PICC line over 12 hours overnight, every night. The pump slowly increases the rate in the first hour and decreases it in the last hour.",
+      "timing": {
+       "repeat": {
+        "frequency": 1,
+        "period": 1,
+        "periodUnit": "d",
+        "duration": 12,
+        "durationUnit": "h"
+       }
+      },
+      "route": {
+       "coding": [
+        {
+         "system": "http://snomed.info/sct",
+         "code": "47625008",
+         "display": "Intravenous route"
+        }
+       ],
+       "text": "IV, through a PICC line"
+      },
+      "doseAndRate": [
+       {
+        "doseQuantity": {
+         "value": 1500,
+         "unit": "mL",
+         "system": "http://unitsofmeasure.org",
+         "code": "mL"
+        },
+        "rateQuantity": {
+         "value": 125,
+         "unit": "mL/h",
+         "system": "http://unitsofmeasure.org",
+         "code": "mL/h"
+        }
+       }
+      ]
+     }
+    ],
+    "dispenseRequest": {
+     "validityPeriod": {
+      "start": "2026-07-15",
+      "end": "2026-10-31"
+     }
+    },
+    "identifier": [
+     {
+      "system": "https://github.com/tiannapopkin/nutrition-snapshot",
+      "value": "grace-tpn-1"
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "MedicationRequest",
+    "ifNoneExist": "identifier=https://github.com/tiannapopkin/nutrition-snapshot|grace-tpn-1"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000110"
+  },
+  {
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "contained": [
+     {
+      "resourceType": "Medication",
+      "id": "tpn",
+      "code": {
+       "text": "Parenteral nutrition (TPN), compounded for home use"
+      },
+      "form": {
+       "text": "IV solution, 1,800 mL bag"
+      },
+      "ingredient": [
+       {
+        "itemCodeableConcept": {
+         "text": "Dextrose"
+        },
+        "strength": {
+         "numerator": {
+          "value": 250,
+          "unit": "g",
+          "system": "http://unitsofmeasure.org",
+          "code": "g"
+         },
+         "denominator": {
+          "value": 1,
+          "unit": "bag"
+         }
+        }
+       },
+       {
+        "itemCodeableConcept": {
+         "text": "Amino acids (protein)"
+        },
+        "strength": {
+         "numerator": {
+          "value": 90,
+          "unit": "g",
+          "system": "http://unitsofmeasure.org",
+          "code": "g"
+         },
+         "denominator": {
+          "value": 1,
+          "unit": "bag"
+         }
+        }
+       },
+       {
+        "itemCodeableConcept": {
+         "text": "Lipid emulsion (fat)"
+        },
+        "strength": {
+         "numerator": {
+          "value": 50,
+          "unit": "g",
+          "system": "http://unitsofmeasure.org",
+          "code": "g"
+         },
+         "denominator": {
+          "value": 1,
+          "unit": "bag"
+         }
+        }
+       },
+       {
+        "itemCodeableConcept": {
+         "text": "Electrolytes: sodium, potassium, calcium, magnesium, phosphate"
+        }
+       },
+       {
+        "itemCodeableConcept": {
+         "text": "Multivitamins"
+        },
+        "strength": {
+         "numerator": {
+          "value": 10,
+          "unit": "mL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mL"
+         },
+         "denominator": {
+          "value": 1,
+          "unit": "bag"
+         }
+        }
+       },
+       {
+        "itemCodeableConcept": {
+         "text": "Trace elements"
+        },
+        "strength": {
+         "numerator": {
+          "value": 1,
+          "unit": "mL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mL"
+         },
+         "denominator": {
+          "value": 1,
+          "unit": "bag"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "status": "active",
+    "intent": "order",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+        "code": "community",
+        "display": "Community"
+       }
+      ]
+     }
+    ],
+    "medicationReference": {
+     "reference": "#tpn",
+     "display": "Parenteral nutrition (TPN), compounded for home use"
+    },
+    "subject": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "authoredOn": "2026-10-30",
+    "requester": {
+     "display": "Home nutrition support team"
+    },
+    "dosageInstruction": [
+     {
+      "text": "Infuse 1,800 mL through your PICC line over 12 hours overnight, every night. The pump slowly increases the rate in the first hour and decreases it in the last hour.",
+      "timing": {
+       "repeat": {
+        "frequency": 1,
+        "period": 1,
+        "periodUnit": "d",
+        "duration": 12,
+        "durationUnit": "h"
+       }
+      },
+      "route": {
+       "coding": [
+        {
+         "system": "http://snomed.info/sct",
+         "code": "47625008",
+         "display": "Intravenous route"
+        }
+       ],
+       "text": "IV, through a PICC line"
+      },
+      "doseAndRate": [
+       {
+        "doseQuantity": {
+         "value": 1800,
+         "unit": "mL",
+         "system": "http://unitsofmeasure.org",
+         "code": "mL"
+        },
+        "rateQuantity": {
+         "value": 150,
+         "unit": "mL/h",
+         "system": "http://unitsofmeasure.org",
+         "code": "mL/h"
+        }
+       }
+      ]
+     }
+    ],
+    "dispenseRequest": {
+     "validityPeriod": {
+      "start": "2026-11-01"
+     }
+    },
+    "identifier": [
+     {
+      "system": "https://github.com/tiannapopkin/nutrition-snapshot",
+      "value": "grace-tpn-2"
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "MedicationRequest",
+    "ifNoneExist": "identifier=https://github.com/tiannapopkin/nutrition-snapshot|grace-tpn-2"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000111"
+  },
+  {
+   "resource": {
+    "resourceType": "NutritionOrder",
+    "status": "active",
+    "intent": "order",
+    "patient": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "dateTime": "2026-07-14",
+    "orderer": {
+     "display": "Home nutrition support team"
+    },
+    "oralDiet": {
+     "type": [
+      {
+       "text": "Regular diet, as tolerated"
+      }
+     ],
+     "schedule": [
+      {
+       "repeat": {
+        "frequency": 5,
+        "period": 1,
+        "periodUnit": "d"
+       }
+      }
+     ],
+     "instruction": "Eat small meals and snacks through the day, as much as is comfortable. IV nutrition covers what you can't eat."
+    },
+    "supplement": [
+     {
+      "type": {
+       "text": "High-protein oral nutrition supplement"
+      },
+      "productName": "High-protein nutrition shake",
+      "schedule": [
+       {
+        "repeat": {
+         "frequency": 1,
+         "period": 1,
+         "periodUnit": "d"
+        }
+       }
+      ],
+      "quantity": {
+       "value": 237,
+       "unit": "mL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mL"
+      },
+      "instruction": "Drink 1 bottle (237 mL) each day, between meals."
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://github.com/tiannapopkin/nutrition-snapshot",
+      "value": "grace-diet-1"
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "NutritionOrder",
+    "ifNoneExist": "identifier=https://github.com/tiannapopkin/nutrition-snapshot|grace-diet-1"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000112"
+  },
+  {
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "status": "active",
+    "intent": "order",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+        "code": "community",
+        "display": "Community"
+       }
+      ]
+     }
+    ],
+    "medicationCodeableConcept": {
+     "text": "Sodium chloride 0.9% flush syringe, 10 mL"
+    },
+    "subject": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "authoredOn": "2026-07-14",
+    "requester": {
+     "display": "Home nutrition support team"
+    },
+    "dosageInstruction": [
+     {
+      "text": "Flush your PICC line with 1 syringe before and after each IV nutrition infusion."
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://github.com/tiannapopkin/nutrition-snapshot",
+      "value": "grace-rx-flush"
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "MedicationRequest",
+    "ifNoneExist": "identifier=https://github.com/tiannapopkin/nutrition-snapshot|grace-rx-flush"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000113"
+  },
+  {
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "status": "active",
+    "intent": "order",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+        "code": "community",
+        "display": "Community"
+       }
+      ]
+     }
+    ],
+    "medicationCodeableConcept": {
+     "text": "Ondansetron 4 mg tablet"
+    },
+    "subject": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "authoredOn": "2026-05-02",
+    "requester": {
+     "display": "Primary care"
+    },
+    "dosageInstruction": [
+     {
+      "text": "Take 1 tablet by mouth every 8 hours if needed for nausea."
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://github.com/tiannapopkin/nutrition-snapshot",
+      "value": "grace-rx-ondansetron"
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "MedicationRequest",
+    "ifNoneExist": "identifier=https://github.com/tiannapopkin/nutrition-snapshot|grace-rx-ondansetron"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000114"
+  },
+  {
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "status": "active",
+    "intent": "order",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+        "code": "community",
+        "display": "Community"
+       }
+      ]
+     }
+    ],
+    "medicationCodeableConcept": {
+     "text": "Pantoprazole 40 mg delayed-release tablet"
+    },
+    "subject": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "authoredOn": "2026-03-10",
+    "requester": {
+     "display": "Primary care"
+    },
+    "dosageInstruction": [
+     {
+      "text": "Take 1 tablet by mouth once a day before breakfast."
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://github.com/tiannapopkin/nutrition-snapshot",
+      "value": "grace-rx-pantoprazole"
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "MedicationRequest",
+    "ifNoneExist": "identifier=https://github.com/tiannapopkin/nutrition-snapshot|grace-rx-pantoprazole"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000115"
+  },
+  {
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "status": "active",
+    "intent": "order",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+        "code": "community",
+        "display": "Community"
+       }
+      ]
+     }
+    ],
+    "medicationCodeableConcept": {
+     "text": "Vitamin D3 (cholecalciferol) 2,000 units capsule"
+    },
+    "subject": {
+     "reference": "urn:uuid:7f1c2b9e-5a4d-4e2b-9c6a-2d8e1f0a7b31"
+    },
+    "authoredOn": "2026-02-05",
+    "requester": {
+     "display": "Primary care"
+    },
+    "dosageInstruction": [
+     {
+      "text": "Take 1 capsule by mouth once a day."
+     }
+    ],
+    "identifier": [
+     {
+      "system": "https://github.com/tiannapopkin/nutrition-snapshot",
+      "value": "grace-rx-vitd"
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "MedicationRequest",
+    "ifNoneExist": "identifier=https://github.com/tiannapopkin/nutrition-snapshot|grace-rx-vitd"
+   },
+   "fullUrl": "urn:uuid:7f1c2b9e-0000-4000-8000-000000000116"
   }
  ]
 }
