@@ -52,7 +52,11 @@
       //   openid fhirUser      - tells the app who signed in
       //   patient/Patient.read - read the signed-in patient's own Patient record
       //   patient/Observation.read - read that patient's Observations (results)
-      scope: "launch/patient openid fhirUser patient/Patient.read patient/Observation.read",
+      //   patient/MedicationRequest.read - read that patient's prescriptions,
+      //                          including IV (parenteral) nutrition orders
+      //   patient/NutritionOrder.read - read that patient's diet, supplement,
+      //                          and tube feeding orders
+      scope: "launch/patient openid fhirUser patient/Patient.read patient/Observation.read patient/MedicationRequest.read patient/NutritionOrder.read",
       // Must be this app's index.html. fhir-client turns the relative URL
       // into the full GitHub Pages URL before sending it.
       redirectUri: "index.html",

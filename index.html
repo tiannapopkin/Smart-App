@@ -129,8 +129,24 @@
     .panel.inactive { display: none; }
     .panel:focus { outline: none; }
 
-    .glance, .share { margin-top: 1.25rem; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.25rem; }
-    .glance h2, .share h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
+    .glance, .share, .plan, .meds { margin-top: 1.25rem; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.25rem; }
+    .glance h2, .share h2, .plan h2, .meds h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
+    .plan-item + .plan-item { border-top: 1px solid var(--border); margin-top: 0.85rem; padding-top: 0.85rem; }
+    .plan-item h3 { font-size: 1rem; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .plan-item p { margin: 0.3rem 0 0; }
+    .plan-item ul { margin: 0.3rem 0 0; padding-left: 1.2rem; }
+    .plan-name { font-weight: 600; }
+    .plan-label { font-weight: 600; }
+    .plan-meta { color: var(--muted); font-size: 0.88rem; }
+    .plan-instructions { white-space: pre-line; }
+    .pill { font-size: 0.78rem; font-weight: 600; color: var(--brand); border: 1px solid var(--brand); border-radius: 999px; padding: 0 0.5rem; }
+    .med-list { list-style: none; margin: 0; padding: 0; }
+    .med-list li { padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+    .med-list li:last-child { border-bottom: none; }
+    .med-name { font-weight: 600; }
+    .med-list p { margin: 0.2rem 0 0; }
+    .share-contents { margin: 0.3rem 0 0.5rem; padding-left: 1.2rem; }
+    .share-contents li + li { margin-top: 0.2rem; }
     .share p { margin: 0.4rem 0; }
     .share .button { border: none; cursor: pointer; font: inherit; font-weight: 600; margin: 0.25rem 0 0; }
     .share-result { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: flex-start; margin-top: 0.75rem; }
@@ -178,6 +194,7 @@
       body { background: #fff; font-size: 11pt; }
       .topbar { background: none; color: #000; border-bottom: 2px solid #000; }
       .avatar, .logout, .icon-buttons, details.learn, details.all, #signed-out, #loading, .tabs, .range, .share, .glance, .tip { display: none !important; }
+      .plan, .meds { break-inside: avoid; }
       .panel.inactive { display: block; }
       .banner, .tile { border-color: #999; }
       .grid { grid-template-columns: 1fr 1fr; }
@@ -210,7 +227,7 @@
   <main>
     <section id="signed-out" class="welcome" aria-labelledby="signed-out-heading">
       <h1 id="signed-out-heading">Welcome to Nutrition Snapshot</h1>
-      <p>Sign in to view your biometrics, lab results, and trends from your health record.</p>
+      <p>Sign in to view your biometrics, lab results, nutrition plan, and medications from your health record.</p>
       <a class="button" href="./launch.html">Sign in</a>
       <a href="./health.html">Health check</a>
     </section>
@@ -240,18 +257,24 @@
 
       <p id="results-status" class="status" role="status">Loading results…</p>
       <div id="results-error" class="error" role="alert" hidden></div>
-      <div id="results-empty" class="empty" hidden>No nutrition results on file yet. Biometrics and lab results will appear here once they are recorded.</div>
+      <div id="results-empty" class="empty" hidden>No nutrition results, nutrition plan, or medications on file yet. They will appear here once they are recorded.</div>
 
       <div id="tabs" class="tabs" role="tablist" aria-label="Sections" hidden>
         <button type="button" role="tab" id="tab-summary" aria-controls="panel-summary" aria-selected="true">Summary</button>
         <button type="button" role="tab" id="tab-biometrics" aria-controls="panel-biometrics" aria-selected="false" tabindex="-1">Biometrics</button>
         <button type="button" role="tab" id="tab-labs" aria-controls="panel-labs" aria-selected="false" tabindex="-1">Labs</button>
+        <button type="button" role="tab" id="tab-medications" aria-controls="panel-medications" aria-selected="false" tabindex="-1">Medications</button>
       </div>
 
       <div id="panel-summary" class="panel" role="tabpanel" aria-labelledby="tab-summary" tabindex="0">
         <section id="visit-summary" class="visit" aria-labelledby="visit-heading" hidden>
           <h2 id="visit-heading">For your next visit</h2>
           <ul id="visit-list"></ul>
+        </section>
+
+        <section id="plan" class="plan" aria-labelledby="plan-heading" hidden>
+          <h2 id="plan-heading">Your nutrition plan</h2>
+          <div id="plan-body"></div>
         </section>
 
         <section id="glance" class="glance" aria-labelledby="glance-heading" hidden>
@@ -264,7 +287,9 @@
 
         <section id="share" class="share" aria-labelledby="share-heading" hidden>
           <h2 id="share-heading">Share with your care team</h2>
-          <p>Create a link and QR code for your latest biometrics and labs. A new provider or dietitian can scan it instead of asking you to fill in forms.</p>
+          <p>Create a link and QR code with a summary of your record. A new provider or dietitian can scan it instead of asking you to fill in forms.</p>
+          <p class="plan-label" id="share-contents-heading">What will be shared</p>
+          <ul id="share-contents" class="share-contents" aria-labelledby="share-contents-heading"></ul>
           <p><button type="button" class="button" id="share-button">Create link and QR code</button></p>
           <p id="share-status" class="status" role="status"></p>
           <div id="share-result" class="share-result" hidden>
@@ -313,8 +338,17 @@
         </section>
       </div>
 
+      <div id="panel-medications" class="panel inactive" role="tabpanel" aria-labelledby="tab-medications" tabindex="0">
+        <section id="meds" class="meds" aria-labelledby="meds-heading" hidden>
+          <h2 id="meds-heading">Current medications</h2>
+          <ul id="meds-list" class="med-list"></ul>
+          <p id="meds-empty" class="status" hidden></p>
+          <p class="footnote">Active prescriptions in this record. Over-the-counter medicines and medicines from other providers may not be listed. IV nutrition is shown under Your nutrition plan on the Summary tab. Ask your pharmacist or care team before changing how you take any medicine.</p>
+        </section>
+      </div>
+
       <p class="footnote" id="results-note" hidden>“High” and “Low” use the range in your record, or general adult guidelines when none is given. Ask your care team what your results mean for you.</p>
-      <p class="footnote" id="results-scope" hidden>This view shows biometrics and selected labs only. Conditions, medicines, allergies, and nutrition orders are not shown here, which does not mean you have none.</p>
+      <p class="footnote" id="results-scope" hidden>This view shows biometrics, selected labs, your nutrition plan, and current prescriptions from this record. Conditions and allergies are not shown here, which does not mean you have none.</p>
     </div>
 
     <div id="error" class="error" role="alert" hidden></div>
@@ -336,7 +370,9 @@
       potassium: ["6298-4", "2823-3"],  // Potassium, blood or serum
       bun: ["6299-2", "3094-0"],        // Urea nitrogen (BUN), blood or serum
       creatinine: ["38483-4", "2160-0"],// Creatinine, blood or serum
-      alt: ["1742-6"]                   // ALT (liver enzyme), serum or plasma
+      alt: ["1742-6"],                  // ALT (liver enzyme), serum or plasma
+      magnesium: ["19123-9"],           // Magnesium, serum or plasma (mg/dL)
+      phosphorus: ["2777-1"]            // Phosphate (phosphorus), serum or plasma (mg/dL)
     };
     var KEYS = Object.keys(CODES);
 
@@ -351,7 +387,9 @@
       { key: "potassium", title: "Potassium", decimals: 1, guideline: { below: 3.5, above: 5.0 } },
       { key: "bun", title: "BUN (urea nitrogen)", decimals: 0, guideline: { below: 7, above: 20 } },
       { key: "creatinine", title: "Creatinine", decimals: 2, guideline: "creatinine" },
-      { key: "alt", title: "ALT (liver)", decimals: 0, guideline: { above: 56 } }
+      { key: "alt", title: "ALT (liver)", decimals: 0, guideline: { above: 56 } },
+      { key: "magnesium", title: "Magnesium", decimals: 1, guideline: { below: 1.7, above: 2.2 }, chart: true },
+      { key: "phosphorus", title: "Phosphorus", decimals: 1, guideline: { below: 2.5, above: 4.5 }, chart: true }
     ];
 
     // Short explanations shown under "Learn more" on each card.
@@ -361,17 +399,20 @@
       height: "Height is used with weight to calculate BMI.",
       albumin: "A protein made by your liver. Low levels can be linked to poor nutrition, and also to illness, inflammation, or fluid changes.",
       hemoglobin: "The part of red blood cells that carries oxygen. Low levels (anemia) can be linked to low iron, vitamin B12, or folate.",
-      glucose: "Blood sugar. IV nutrition contains sugar (dextrose), so glucose is checked often, especially when nutrition starts or changes. Whether you had eaten affects this result.",
-      triglycerides: "A type of fat in the blood. It shows how your body handles fats, including IV lipid (fat) emulsions.",
-      potassium: "A mineral that helps your nerves, muscles, and heart work. Levels can shift when nutrition support starts or changes.",
+      glucose: "Blood sugar. It can change with what and how you are fed, including meals, supplements, tube feeding, and IV nutrition (which contains sugar). It is checked more often when nutrition therapy starts or changes. Whether you had eaten affects this result.",
+      triglycerides: "A type of fat in the blood. It shows how your body handles fats from food, supplements, tube feeding, or IV lipid (fat) emulsions.",
+      potassium: "A mineral that helps your nerves, muscles, and heart work. Levels can shift when nutrition therapy starts or changes.",
       bun: "A waste product from breaking down protein. It reflects kidney function, hydration, and protein intake.",
       creatinine: "A waste product filtered by the kidneys. It is used to check kidney function.",
-      alt: "A liver enzyme. Long-term IV nutrition can affect the liver, so liver tests are checked regularly."
+      alt: "A liver enzyme. Some medicines and some types of nutrition therapy, especially long-term IV nutrition, can affect the liver, so liver tests are checked regularly.",
+      magnesium: "A mineral your muscles, nerves, and heart need. Levels can drop when a person starts eating or being fed again after a time of poor nutrition, so it is checked closely when nutrition therapy starts or changes.",
+      phosphorus: "A mineral your body uses for energy and strong bones. Like magnesium, it can drop when nutrition therapy starts or changes (this is called refeeding), so it is checked closely at those times."
     };
 
     var patientGender = null;
     var currentPatient = null;   // the Patient resource, kept for the health link
     var currentResults = null;   // Observations by key, kept for re-drawing and sharing
+    var currentCare = null;      // { plan, meds } from MedicationRequest and NutritionOrder, kept for sharing
     var chartCount = 6;          // readings per chart: 6, 12, or Infinity ("All")
 
     var params = new URLSearchParams(location.search);
@@ -448,7 +489,7 @@
     // plain-language error. The patient banner stays either way.
     function loadResults(client) {
       var patientId = client.patient.id;
-      return Promise.all(KEYS.map(function (key) {
+      var observations = Promise.all(KEYS.map(function (key) {
         return searchObservations(client, patientId, CODES[key]);
       })).then(function (lists) {
         var results = {};
@@ -458,9 +499,33 @@
           counts[key + " (" + CODES[key].join(", ") + ")"] = results[key].length;
         });
         console.log("Observation results per LOINC code:", counts);
-        showResults(results);
+        return results;
+      });
+      // Orders are loaded alongside results. If one of these searches
+      // fails, only its own section shows a message; results still appear.
+      var medicationRequests = searchResources(client,
+        "MedicationRequest?patient=" + encodeURIComponent(patientId) + "&_count=100", "MedicationRequest")
+        .catch(function (error) { return { error: error }; });
+      var nutritionOrders = searchResources(client,
+        "NutritionOrder?patient=" + encodeURIComponent(patientId) + "&_count=50", "NutritionOrder")
+        .catch(function (error) { return { error: error }; });
+      return Promise.all([observations, medicationRequests, nutritionOrders]).then(function (all) {
+        var care = buildCare(all[1], all[2]);
+        console.log("MedicationRequests:", all[1].error ? "error" : all[1].length,
+          "| NutritionOrders:", all[2].error ? "error" : all[2].length);
+        showResults(all[0], care);
       }, function (error) {
         showResultsError(error);
+      });
+    }
+
+    // Requests one search and keeps only resources of the given type.
+    // Reads Bundle.entry[].resource.
+    function searchResources(client, url, type) {
+      return client.request(url).then(function (bundle) {
+        return ((bundle && bundle.entry) || [])
+          .map(function (entry) { return entry.resource; })
+          .filter(function (resource) { return resource && resource.resourceType === type; });
       });
     }
 
@@ -481,15 +546,20 @@
     // Stores the results, then draws everything and shows the tabs.
     // You should see the Summary tab, or the "no results" message when the
     // patient has nothing at all.
-    function showResults(results) {
+    function showResults(results, care) {
       document.getElementById("results-status").hidden = true;
       var total = KEYS.reduce(function (sum, key) { return sum + results[key].length; }, 0);
-      if (!total) {
+      var careTotal = (care.plan ? care.plan.length : 0) + (care.meds ? care.meds.length : 0);
+      if (!total && !careTotal) {
         document.getElementById("results-empty").hidden = false;
         return;
       }
       currentResults = results;
+      currentCare = care;
       renderResults();
+      renderPlan(care);
+      renderMedications(care);
+      renderShareContents();
       document.getElementById("tabs").hidden = false;
       document.getElementById("share").hidden = false;
       document.getElementById("results-note").hidden = false;
@@ -591,6 +661,7 @@
           items.push(card.title + " has gone down since " + formatDate(card.trendSince) + ".");
         }
       });
+      planChanges(currentCare).forEach(function (line) { items.push(line); });
       var newestDate = cards.map(function (card) { return card.date; }).filter(Boolean)
         .sort(function (a, b) { return timeOf(b) - timeOf(a); })[0];
       if (newestDate && isOld(newestDate)) {
@@ -1016,10 +1087,416 @@
       if (window.console) console.error(error);
     }
 
-    // ---------- Tabs (Summary, Biometrics, Labs) ----------
+    // ---------- Nutrition plan and medications ----------
+    // Sorts MedicationRequests and NutritionOrders into the nutrition plan
+    // and the medication list. IV (parenteral) nutrition is ordered as a
+    // MedicationRequest in FHIR R4, so it is moved to the plan. FHIR R4 has
+    // no single standard code for compounded parenteral nutrition, so it is
+    // recognised by its medication name. Each result is null when its search
+    // failed, with the error kept for the message.
+    var PLAN_ORDER = { iv: 0, tube: 1, diet: 2, supplement: 3 };
+    var PLAN_LABELS = { iv: "IV nutrition (parenteral)", tube: "Tube feeding (enteral)", diet: "Diet by mouth", supplement: "Oral supplement" };
+    var PLAN_WORDS = { iv: "IV nutrition", tube: "tube feeding", diet: "diet", supplement: "supplement" };
+    var CURRENT = ["active", "on-hold"];
+    var SKIPPED = ["entered-in-error", "draft"];
+
+    function buildCare(medicationRequests, nutritionOrders) {
+      var care = { plan: [], meds: [], planError: null, medsError: null };
+      if (medicationRequests.error) {
+        care.meds = null;
+        care.medsError = medicationRequests.error;
+      } else {
+        medicationRequests.forEach(function (request) {
+          if (SKIPPED.indexOf(request.status) > -1) return;
+          if (isParenteral(request)) {
+            care.plan.push(ivPlanItem(request));
+          } else if (CURRENT.indexOf(request.status) > -1) {
+            care.meds.push(request);
+          }
+        });
+        care.meds.sort(function (a, b) { return timeOf(b.authoredOn) - timeOf(a.authoredOn); });
+      }
+      if (nutritionOrders.error) {
+        care.planError = nutritionOrders.error;
+      } else {
+        nutritionOrders.forEach(function (order) {
+          if (SKIPPED.indexOf(order.status) > -1) return;
+          nutritionPlanItems(order).forEach(function (item) { care.plan.push(item); });
+        });
+      }
+      if (medicationRequests.error && nutritionOrders.error) care.plan = null;
+      return care;
+    }
+
+    // True when a MedicationRequest is for IV (parenteral) nutrition.
+    function isParenteral(request) {
+      return /parenteral nutrition|\bTPN\b|\bPPN\b/i.test(medicationName(request));
+    }
+
+    // Medication name from medicationCodeableConcept, medicationReference
+    // display, or a contained Medication's code.
+    function medicationName(request) {
+      var concept = request.medicationCodeableConcept;
+      if (concept && (concept.text || (concept.coding && concept.coding[0] && concept.coding[0].display))) {
+        return concept.text || concept.coding[0].display;
+      }
+      var medication = containedMedication(request);
+      if (medication && medication.code && (medication.code.text || (medication.code.coding && medication.code.coding[0] && medication.code.coding[0].display))) {
+        return medication.code.text || medication.code.coding[0].display;
+      }
+      if (request.medicationReference && request.medicationReference.display) return request.medicationReference.display;
+      return "Medication name not recorded";
+    }
+
+    function containedMedication(request) {
+      var ref = request.medicationReference && request.medicationReference.reference;
+      if (!ref || ref.charAt(0) !== "#") return null;
+      return (request.contained || []).filter(function (item) { return "#" + item.id === ref; })[0] || null;
+    }
+
+    // One plan item for an IV nutrition MedicationRequest. Reads
+    // dosageInstruction, dispenseRequest.validityPeriod, authoredOn,
+    // requester, and the contained Medication's form and ingredients.
+    function ivPlanItem(request) {
+      var medication = containedMedication(request);
+      var period = (request.dispenseRequest && request.dispenseRequest.validityPeriod) || {};
+      var lines = [];
+      var how = directionsOf(request.dosageInstruction);
+      if (how) lines.push({ label: "How", text: how });
+      var contents = ((medication && medication.ingredient) || []).map(function (ingredient) {
+        var name = (ingredient.itemCodeableConcept && (ingredient.itemCodeableConcept.text
+          || (ingredient.itemCodeableConcept.coding && ingredient.itemCodeableConcept.coding[0] && ingredient.itemCodeableConcept.coding[0].display)))
+          || (ingredient.itemReference && ingredient.itemReference.display) || "Ingredient";
+        var strength = ingredient.strength && ingredient.strength.numerator;
+        return strength && hasValue(strength)
+          ? name + ": " + plainNumber(strength.value) + " " + (strength.unit || strength.code || "") + " per bag"
+          : name;
+      });
+      return {
+        kind: "iv", name: medicationName(request),
+        detail: medication && medication.form && medication.form.text,
+        status: request.status, current: CURRENT.indexOf(request.status) > -1,
+        start: period.start || request.authoredOn, end: period.end || null,
+        orderedBy: request.requester && request.requester.display,
+        lines: lines, contents: contents, contentsLabel: "What is in each bag",
+        resource: request
+      };
+    }
+
+    // Plan items for one NutritionOrder: its oral diet, each supplement, and
+    // its enteral (tube feeding) formula. Reads status, dateTime, orderer,
+    // and the food preference and exclusion lists.
+    function nutritionPlanItems(order) {
+      var items = [];
+      var base = function (kind, name) {
+        return {
+          kind: kind, name: name, status: order.status, current: CURRENT.indexOf(order.status) > -1,
+          start: order.dateTime, end: null, orderedBy: order.orderer && order.orderer.display,
+          lines: [], contents: [], resource: order
+        };
+      };
+      var diet = order.oralDiet;
+      if (diet) {
+        var item = base("diet", conceptList(diet.type) || "Diet");
+        var schedule = timingWords((diet.schedule || [])[0]);
+        if (schedule) item.lines.push({ label: "When", text: capitalize(schedule) });
+        var texture = (diet.texture || []).map(function (t) { return conceptText(t.modifier) || conceptText(t.foodType); }).filter(Boolean).join(", ");
+        if (texture) item.lines.push({ label: "Texture", text: texture });
+        var fluids = conceptList(diet.fluidConsistencyType);
+        if (fluids) item.lines.push({ label: "Liquids", text: fluids });
+        var limits = (diet.nutrient || []).map(function (n) {
+          return conceptText(n.modifier) + (n.amount && hasValue(n.amount) ? ": " + plainNumber(n.amount.value) + " " + (n.amount.unit || "") : "");
+        }).filter(Boolean).join("; ");
+        if (limits) item.lines.push({ label: "Limits", text: limits });
+        var prefer = conceptList(order.foodPreferenceModifier);
+        if (prefer) item.lines.push({ label: "Food preferences", text: prefer });
+        var avoid = conceptList(order.excludeFoodModifier);
+        if (avoid) item.lines.push({ label: "Foods to avoid", text: avoid });
+        if (diet.instruction) item.instructions = diet.instruction;
+        items.push(item);
+      }
+      (order.supplement || []).forEach(function (supplement) {
+        var item = base("supplement", supplement.productName || conceptText(supplement.type) || "Supplement");
+        if (supplement.productName && conceptText(supplement.type)) item.detail = conceptText(supplement.type);
+        var amount = [];
+        if (supplement.quantity && hasValue(supplement.quantity)) amount.push(plainNumber(supplement.quantity.value) + " " + (supplement.quantity.unit || ""));
+        var when = timingWords((supplement.schedule || [])[0]);
+        if (when) amount.push(when);
+        if (amount.length) item.lines.push({ label: "Amount", text: amount.join(", ") });
+        if (supplement.instruction) item.instructions = supplement.instruction;
+        items.push(item);
+      });
+      var formula = order.enteralFormula;
+      if (formula) {
+        var item = base("tube", formula.baseFormulaProductName || conceptText(formula.baseFormulaType) || "Tube feeding formula");
+        var route = conceptText(formula.routeofAdministration);
+        if (route) item.lines.push({ label: "Route", text: route });
+        if (formula.caloricDensity && hasValue(formula.caloricDensity)) {
+          item.lines.push({ label: "Calories", text: plainNumber(formula.caloricDensity.value) + " " + (formula.caloricDensity.unit || "") });
+        }
+        (formula.administration || []).forEach(function (step) {
+          var parts = [];
+          if (step.quantity && hasValue(step.quantity)) parts.push(plainNumber(step.quantity.value) + " " + (step.quantity.unit || ""));
+          if (step.rateQuantity && hasValue(step.rateQuantity)) parts.push(plainNumber(step.rateQuantity.value) + " " + (step.rateQuantity.unit || ""));
+          var when = timingWords(step.schedule);
+          if (when) parts.push(when);
+          if (parts.length) item.lines.push({ label: "Amount", text: parts.join(", ") });
+        });
+        if (formula.maxVolumeToDeliver && hasValue(formula.maxVolumeToDeliver)) {
+          item.lines.push({ label: "Daily maximum", text: plainNumber(formula.maxVolumeToDeliver.value) + " " + (formula.maxVolumeToDeliver.unit || "") });
+        }
+        if (formula.administrationInstruction) item.instructions = formula.administrationInstruction;
+        items.push(item);
+      }
+      return items;
+    }
+
+    // "Your nutrition plan" card on the Summary tab: current items first,
+    // then "Earlier plans". Each item shows what it is, how it is given,
+    // when it started, and who ordered it.
+    // You should see Grace's IV nutrition, diet, and supplement, with one
+    // earlier IV nutrition plan, or a plain "no plan on file" message.
+    function renderPlan(care) {
+      var body = document.getElementById("plan-body");
+      body.textContent = "";
+      if (care.plan === null) {
+        body.appendChild(el("p", "status", isPermissionError(care.medsError) || isPermissionError(care.planError)
+          ? "Your nutrition plan could not be loaded because the app may not have permission. Log out, then sign in again."
+          : "Your nutrition plan could not be loaded right now. Try reloading the page in a moment."));
+        document.getElementById("plan").hidden = false;
+        return;
+      }
+      var byOrder = function (a, b) { return (PLAN_ORDER[a.kind] - PLAN_ORDER[b.kind]) || (timeOf(b.start) - timeOf(a.start)); };
+      var current = care.plan.filter(function (item) { return item.current; }).sort(byOrder);
+      var earlier = care.plan.filter(function (item) { return !item.current; })
+        .sort(function (a, b) { return timeOf(b.start) - timeOf(a.start); });
+
+      if (!current.length) {
+        body.appendChild(el("p", null, "No current nutrition plan is on file in this record. If you have a diet, supplement, tube feeding, or IV nutrition plan, ask your care team to add it to your record."));
+      }
+      current.forEach(function (item) { body.appendChild(renderPlanItem(item)); });
+
+      if (earlier.length) {
+        var details = el("details", "all");
+        details.appendChild(el("summary", null, "Earlier plans (" + earlier.length + ")"));
+        var list = el("ul");
+        earlier.forEach(function (item) {
+          var text = PLAN_LABELS[item.kind] + ": " + item.name + (item.detail ? " (" + item.detail + ")" : "")
+            + " \u00B7 " + dateRange(item.start, item.end) + " \u00B7 " + statusWord(item.status);
+          list.appendChild(el("li", null, text));
+        });
+        details.appendChild(list);
+        body.appendChild(details);
+      }
+      if (care.medsError || care.planError) {
+        body.appendChild(el("p", "footnote", care.medsError
+          ? "IV nutrition orders could not be loaded, so they may be missing here."
+          : "Diet, supplement, and tube feeding orders could not be loaded, so they may be missing here."));
+      }
+      var learn = el("details", "learn");
+      learn.appendChild(el("summary", null, "\u24D8 Learn more"));
+      learn.appendChild(el("p", null, "Your nutrition plan is what your care team has ordered for how you get nutrition: a diet by mouth, an oral supplement, tube feeding (enteral nutrition), or IV nutrition (parenteral nutrition). It is shown here so you can check it against what you receive, connect it with your results, and share it with a new provider. Your care team decides any changes."));
+      body.appendChild(learn);
+      document.getElementById("plan").hidden = false;
+    }
+
+    function renderPlanItem(item) {
+      var block = el("div", "plan-item");
+      var heading = el("h3", null, PLAN_LABELS[item.kind]);
+      heading.appendChild(el("span", "pill", item.status === "on-hold" ? "On hold" : "Current"));
+      block.appendChild(heading);
+      block.appendChild(el("p", "plan-name", item.name + (item.detail ? " \u00B7 " + item.detail : "")));
+      item.lines.forEach(function (line) {
+        var p = el("p");
+        p.appendChild(el("span", "plan-label", line.label + ": "));
+        p.appendChild(document.createTextNode(line.text));
+        block.appendChild(p);
+      });
+      if (item.contents.length) {
+        block.appendChild(el("p", "plan-label", item.contentsLabel + ":"));
+        var list = el("ul");
+        item.contents.forEach(function (text) { list.appendChild(el("li", null, text)); });
+        block.appendChild(list);
+      }
+      if (item.instructions) {
+        var text = String(item.instructions);
+        if (text.length > 220) {
+          var more = el("details", "all");
+          more.appendChild(el("summary", null, "Instructions"));
+          more.appendChild(el("p", "plan-instructions", text));
+          block.appendChild(more);
+        } else {
+          var p = el("p", "plan-instructions");
+          p.appendChild(el("span", "plan-label", "Instructions: "));
+          p.appendChild(document.createTextNode(text));
+          block.appendChild(p);
+        }
+      }
+      var meta = [];
+      meta.push(item.start ? "Started " + formatDate(item.start) : "Start date not recorded");
+      if (item.orderedBy) meta.push("Ordered by " + item.orderedBy);
+      block.appendChild(el("p", "plan-meta", meta.join(" \u00B7 ")));
+      return block;
+    }
+
+    // Medications tab: one row per active prescription (not IV nutrition),
+    // newest first. Reads the medication name, dosageInstruction (text, or
+    // dose and timing when there is no text), authoredOn, and requester.
+    // You should see Grace's four medicines, or a plain message.
+    function renderMedications(care) {
+      var list = document.getElementById("meds-list");
+      var empty = document.getElementById("meds-empty");
+      list.textContent = "";
+      empty.hidden = true;
+      if (care.meds === null) {
+        empty.textContent = isPermissionError(care.medsError)
+          ? "Medications could not be loaded because the app may not have permission. Log out, then sign in again."
+          : "Medications could not be loaded right now. Try reloading the page in a moment.";
+        empty.hidden = false;
+      } else if (!care.meds.length) {
+        empty.textContent = "No current prescriptions are on file in this record.";
+        empty.hidden = false;
+      }
+      (care.meds || []).forEach(function (request) {
+        var item = el("li");
+        item.appendChild(el("p", "med-name", medicationName(request)));
+        item.appendChild(el("p", null, directionsOf(request.dosageInstruction) || "Directions not recorded. Check the pharmacy label."));
+        var meta = [request.authoredOn ? "Prescribed " + formatDate(request.authoredOn) : "Date not recorded"];
+        if (request.requester && request.requester.display) meta.push("by " + request.requester.display);
+        if (request.status === "on-hold") meta.push("On hold");
+        item.appendChild(el("p", "plan-meta", meta.join(" ")));
+        list.appendChild(item);
+      });
+      document.getElementById("meds").hidden = false;
+    }
+
+    // Plain-language directions from Dosage: its text, or else the dose,
+    // how often, and whether it is taken as needed.
+    function directionsOf(dosages) {
+      return (dosages || []).map(function (dosage) {
+        if (dosage.text) return dosage.text;
+        var parts = [];
+        var rate = (dosage.doseAndRate || [])[0];
+        var dose = rate && rate.doseQuantity;
+        if (dose && hasValue(dose)) parts.push(plainNumber(dose.value) + " " + (dose.unit || (Number(dose.value) === 1 ? "dose" : "doses")));
+        var when = timingWords(dosage.timing);
+        if (when) parts.push(when);
+        if (dosage.asNeededBoolean || dosage.asNeededCodeableConcept) parts.push("only when needed");
+        var route = conceptText(dosage.route);
+        if (route) parts.push("(" + route.toLowerCase() + ")");
+        return parts.length ? capitalize(parts.join(" ")) + "." : "";
+      }).filter(Boolean).join(" ");
+    }
+
+    // Timing.repeat in words: "once a day", "3 times a day", "every 8 hours".
+    function timingWords(timing) {
+      var repeat = timing && timing.repeat;
+      if (!repeat) return "";
+      var units = { s: "second", min: "minute", h: "hour", d: "day", wk: "week", mo: "month", a: "year" };
+      var unit = units[repeat.periodUnit];
+      if (!unit || !repeat.period) return "";
+      var frequency = repeat.frequency || 1;
+      var words;
+      if (Number(repeat.period) === 1) {
+        words = (frequency === 1 ? "once" : frequency === 2 ? "twice" : frequency + " times") + " a " + unit;
+      } else if (frequency === 1) {
+        words = "every " + repeat.period + " " + unit + "s";
+      } else {
+        words = frequency + " times every " + repeat.period + " " + unit + "s";
+      }
+      if (repeat.duration && units[repeat.durationUnit]) {
+        words += ", over " + repeat.duration + " " + units[repeat.durationUnit] + (Number(repeat.duration) === 1 ? "" : "s");
+      }
+      return words;
+    }
+
+    // Visit summary line when a current plan replaced an earlier plan of the
+    // same kind within the last 6 months.
+    function planChanges(care) {
+      if (!care || !care.plan) return [];
+      var cutoff = new Date();
+      cutoff.setMonth(cutoff.getMonth() - 6);
+      var lines = [];
+      Object.keys(PLAN_ORDER).forEach(function (kind) {
+        var current = care.plan.filter(function (item) { return item.kind === kind && item.current; })
+          .sort(function (a, b) { return timeOf(b.start) - timeOf(a.start); })[0];
+        var earlier = care.plan.some(function (item) { return item.kind === kind && !item.current; });
+        if (current && earlier && current.start && timeOf(current.start) >= cutoff.getTime()) {
+          lines.push("Your " + PLAN_WORDS[kind] + " plan changed on " + formatDate(current.start) + ". The details are under Your nutrition plan.");
+        }
+      });
+      return lines;
+    }
+
+    // "What will be shared" list under the share button, built from what
+    // ipsBundle() will include.
+    function renderShareContents() {
+      var list = document.getElementById("share-contents");
+      list.textContent = "";
+      var add = function (text) { list.appendChild(el("li", null, text)); };
+      add("Your name, sex, and birth date");
+      var vitals = [["weight", "weight"], ["bmi", "BMI"], ["height", "height"]]
+        .filter(function (pair) { return currentResults[pair[0]].length; }).map(function (pair) { return pair[1]; });
+      if (vitals.length) add("Latest " + listWords(vitals));
+      var labs = LABS.filter(function (lab) { return currentResults[lab.key].length; }).map(function (lab) { return lab.title; });
+      if (labs.length) add("Latest result for " + labs.length + (labs.length === 1 ? " lab: " : " labs: ") + labs.join(", "));
+      var plan = sharedPlan();
+      if (plan.length) add("Your current nutrition plan: " + listWords(plan.map(function (item) { return PLAN_WORDS[item.kind]; }).filter(unique)));
+      var meds = sharedMeds();
+      if (meds.length) add("Your current medications (" + meds.length + ")");
+      add("Not shared: older results, conditions, allergies, and notes");
+    }
+
+    function sharedPlan() {
+      return currentCare && currentCare.plan ? currentCare.plan.filter(function (item) { return item.current; }) : [];
+    }
+
+    function sharedMeds() {
+      return currentCare && currentCare.meds ? currentCare.meds : [];
+    }
+
+    function conceptText(concept) {
+      return (concept && (concept.text || (concept.coding && concept.coding[0] && concept.coding[0].display))) || "";
+    }
+
+    function conceptList(concepts) {
+      return (concepts || []).map(conceptText).filter(Boolean).join(", ");
+    }
+
+    function dateRange(start, end) {
+      if (start && end) return formatDate(start) + " \u2013 " + formatDate(end);
+      if (start) return "from " + formatDate(start);
+      return end ? "until " + formatDate(end) : "dates not recorded";
+    }
+
+    function statusWord(status) {
+      return { completed: "Completed", stopped: "Stopped", cancelled: "Cancelled", revoked: "Stopped", unknown: "Status not recorded" }[status] || capitalize(status || "status not recorded");
+    }
+
+    function listWords(words) {
+      if (words.length < 2) return words.join("");
+      return words.slice(0, -1).join(", ") + (words.length > 2 ? "," : "") + " and " + words[words.length - 1];
+    }
+
+    // A number as written in an order, with up to 2 decimals and thousands
+    // separators: 1.5 stays "1.5", 1800 becomes "1,800".
+    function plainNumber(value) {
+      var number = Number(value);
+      return isFinite(number) ? number.toLocaleString("en-US", { maximumFractionDigits: 2 }) : String(value);
+    }
+
+    function capitalize(text) {
+      return text ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+    }
+
+    function unique(value, index, all) {
+      return all.indexOf(value) === index;
+    }
+
+    // ---------- Tabs (Summary, Biometrics, Labs, Medications) ----------
     // Clicking a tab, or using the left/right arrow keys on the tab bar,
     // shows that section and hides the others. Printing shows all of them.
-    var TAB_NAMES = ["summary", "biometrics", "labs"];
+    var TAB_NAMES = ["summary", "biometrics", "labs", "medications"];
     function selectTab(name, focus) {
       TAB_NAMES.forEach(function (tabName) {
         var tab = document.getElementById("tab-" + tabName);
@@ -1130,11 +1607,13 @@
     }
 
     // Builds the IPS as a FHIR document Bundle: a Composition first, then the
-    // Patient and the newest Observation for each biometric and lab. Vital
-    // signs and Results sections list those Observations. Problems,
-    // Allergies, and Medications are required IPS sections; this app does not
-    // read them, so they say "Not included in this summary" (emptyReason
-    // "unavailable"), which does not claim the patient has none.
+    // Patient, the newest Observation for each biometric and lab, the
+    // current MedicationRequests (including IV nutrition), and current
+    // NutritionOrders. Vital signs, Results, Medications, and Plan of care
+    // sections list those resources. Problems and Allergies are required IPS
+    // sections; this app does not read them, so they say "Not included in
+    // this summary" (emptyReason "unavailable"), which does not claim the
+    // patient has none. Medications says the same when none could be read.
     function ipsBundle() {
       var patient = JSON.parse(JSON.stringify(currentPatient));
       patient.resourceType = "Patient";
@@ -1165,13 +1644,42 @@
       var listSection = function (title, code, entries) {
         return { title: title, code: loincCode(code, title), entry: entries.map(function (item) { return { reference: item.fullUrl }; }) };
       };
+      // Current medications and IV nutrition (MedicationRequest), and current
+      // diet, supplement, and tube feeding orders (NutritionOrder), each
+      // pointed at the shared Patient.
+      var copyFor = function (resource, field) {
+        var copy = JSON.parse(JSON.stringify(resource));
+        delete copy.meta;
+        copy[field] = { reference: patientEntry.fullUrl };
+        return copy;
+      };
+      var medications = [];
+      var plans = [];
+      sharedMeds().forEach(function (request) { medications.push(ipsEntry(copyFor(request, "subject"))); });
+      var seen = [];
+      sharedPlan().forEach(function (item) {
+        if (seen.indexOf(item.resource) > -1) return;
+        seen.push(item.resource);
+        if (item.resource.resourceType === "MedicationRequest") medications.push(ipsEntry(copyFor(item.resource, "subject")));
+        else plans.push(ipsEntry(copyFor(item.resource, "patient")));
+      });
       var sections = [
         notIncluded("Problems", "11450-4"),
         notIncluded("Allergies and intolerances", "48765-2"),
-        notIncluded("Medications", "10160-0")
+        medications.length ? listSection("Medications", "10160-0", medications) : notIncluded("Medications", "10160-0")
       ];
       if (vitals.length) sections.push(listSection("Vital signs", "8716-3", vitals));
       if (labs.length) sections.push(listSection("Results", "30954-2", labs));
+      if (plans.length) {
+        var planSection = listSection("Plan of care: nutrition orders", "18776-5", plans);
+        planSection.text = {
+          status: "generated",
+          div: "<div xmlns=\"http://www.w3.org/1999/xhtml\">" + sharedPlan()
+            .filter(function (item) { return item.resource.resourceType === "NutritionOrder"; })
+            .map(function (item) { return escapeHtml(PLAN_LABELS[item.kind] + ": " + item.name); }).join("<br/>") + "</div>"
+        };
+        sections.push(planSection);
+      }
 
       var composition = ipsEntry({
         resourceType: "Composition",
@@ -1187,7 +1695,7 @@
         resourceType: "Bundle",
         type: "document",
         timestamp: new Date().toISOString(),
-        entry: [composition, patientEntry].concat(vitals, labs)
+        entry: [composition, patientEntry].concat(vitals, labs, medications, plans)
       };
     }
 
@@ -1202,6 +1710,12 @@
       var id = crypto.randomUUID();
       resource.id = id;
       return { fullUrl: "urn:uuid:" + id, resource: resource };
+    }
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
     }
 
     function loincCode(code, display) {
