@@ -223,7 +223,6 @@ Grace's story: she lost weight through the first half of 2026, started home IV n
 | `launch.html` | Starts patient standalone sign-in with `FHIR.oauth2.authorize()`. |
 | `index.html` | Redirect target and the whole app: sign-in completion, data requests, tabs, cards, charts, nutrition plan, medications, key numbers, health link. |
 | `data/` | FHIR transaction Bundles for the custom test patients Grace Whitfield and Jordan Ellis. |
-| `docs/screenshots/` | Screenshots of the app with synthetic data. They aren't shown in this README. |
 | `health.html` | Static hosting check. |
 | `launch/launch.html` | Starter-app patient-picker page, not used by this app's main flow. |
 | `prompts/` | The course prompt used to start the Observation work. |
