@@ -110,13 +110,19 @@
     .history-table th { font-weight: 600; color: var(--muted); }
     .history-table td .flag { margin-left: 0.35rem; }
 
-    .visit {
-      margin-top: 1.25rem; background: var(--card); border: 1px solid var(--border);
-      border-left: 5px solid var(--brand); border-radius: 10px; padding: 1rem 1.25rem;
+    /* Key numbers row (Summary tab) */
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .keys { margin-top: 1.25rem; }
+    .key-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.75rem; }
+    .key {
+      background: var(--card); border: 1px solid var(--border); border-top: 4px solid var(--brand);
+      border-radius: 10px; padding: 0.75rem 1rem 0.85rem; display: flex; flex-direction: column; gap: 0.2rem; min-width: 0;
     }
-    .visit h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
-    .visit ul { margin: 0; padding-left: 1.2rem; }
-    .visit li + li { margin-top: 0.3rem; }
+    .key-label { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+    .key-value { margin: 0; font-size: 1.6rem; font-weight: 600; line-height: 1.15; }
+    .key-value.small { font-size: 1.2rem; padding: 0.2rem 0 0.15rem; }
+    .key-value .unit { font-size: 0.85rem; font-weight: 400; color: var(--muted); margin-left: 0.25rem; }
+    .key-note { margin: 0; font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.4rem; }
 
     /* Tabs */
     .tabs { display: flex; gap: 0.25rem; margin-top: 1.25rem; border-bottom: 2px solid var(--border); }
@@ -269,9 +275,9 @@
       </div>
 
       <div id="panel-summary" class="panel" role="tabpanel" aria-labelledby="tab-summary" tabindex="0">
-        <section id="visit-summary" class="visit" aria-labelledby="visit-heading" hidden>
-          <h2 id="visit-heading">For your next visit</h2>
-          <ul id="visit-list"></ul>
+        <section id="key-numbers" class="keys" aria-labelledby="keys-heading" hidden>
+          <h2 id="keys-heading" class="visually-hidden">Key numbers</h2>
+          <div id="key-grid" class="key-grid"></div>
         </section>
 
         <section id="plan" class="plan" aria-labelledby="plan-heading" hidden>
@@ -570,7 +576,7 @@
 
     // Draws the Biometrics cards (always all three, with "Not recorded" when
     // empty), the Labs cards (only labs that have results; the rest are
-    // listed by name), the Latest results table, and the visit summary.
+    // listed by name), the Latest results table, and the key numbers row.
     // Runs again when the chart range changes.
     function renderResults() {
       var results = currentResults;
@@ -603,8 +609,8 @@
       }
       document.getElementById("labs").hidden = false;
       showGlance(cards);
-      // The visit summary always uses the default 6-reading trends, so it
-      // does not change when the chart range buttons are used.
+      // The key numbers always use the default 6-reading trends, so they
+      // do not change when the chart range buttons are used.
       var summaryCards = cards;
       if (chartCount !== 6) {
         var saved = chartCount;
@@ -613,7 +619,7 @@
         LABS.forEach(function (lab) { if (results[lab.key].length) summaryCards.push(labCard(lab, results[lab.key])); });
         chartCount = saved;
       }
-      showVisitSummary(summaryCards, missing);
+      showKeyNumbers(summaryCards);
     }
 
     // "Latest results" table on the Summary tab: one row per card that has a
@@ -642,49 +648,72 @@
       document.getElementById("glance").hidden = false;
     }
 
-    // "For your next visit" card. Built only from the cards already on the
-    // page (no extra requests). Lists, in plain language:
-    //   - every result outside its range, worded as "Ask about your … result"
-    //     (the card itself carries the High/Low marker)
-    //   - weight or albumin that has gone down
-    //   - when the newest result is over a year old
-    //   - labs with no results on file
-    // You should see a short bulleted list, or "Nothing is flagged…".
-    function showVisitSummary(cards, missing) {
-      var items = [];
-      cards.forEach(function (card) {
-        if (card.flag) {
-          items.push("Ask about your " + inSentence(card.title) + " result: " + card.big
-            + (card.unit ? " " + card.unit : "") + " on " + formatDate(card.date) + ".");
-        }
-      });
-      cards.forEach(function (card) {
-        if ((card.key === "weight" || card.key === "albumin") && card.trendDirection === "down") {
-          items.push(card.title + " has gone down since " + formatDate(card.trendSince) + ".");
-        }
-      });
-      planChanges(currentCare).forEach(function (line) { items.push(line); });
-      var newestDate = cards.map(function (card) { return card.date; }).filter(Boolean)
-        .sort(function (a, b) { return timeOf(b) - timeOf(a); })[0];
-      if (newestDate && isOld(newestDate)) {
-        items.push("Your most recent results are from " + formatDate(newestDate)
-          + ", over a year ago. Ask when your next labs are due.");
-      }
-      if (missing.length) {
-        items.push("No results on file for " + missing.join(", ") + ". Ask whether these should be checked.");
-      }
-      if (!items.length) items.push("Nothing is flagged in your recent results.");
+    // Key numbers row at the top of the Summary tab. Built only from the cards
+    // already on the page (no extra requests). Up to four tiles:
+    //   - Weight: newest weight and how much it changed over the last 6 readings
+    //   - BMI: newest BMI and its adult range in words
+    //   - Albumin: newest result, its High/Low marker, and its direction
+    //   - Latest labs: date of the newest lab result and how many labs are
+    //     marked High or Low
+    // A tile with no data is left out, so a patient never sees a blank tile.
+    // You should see e.g. Grace: 140 lb, 23.3, 3.1 g/dL, Dec 15, 2026.
+    function showKeyNumbers(cards) {
+      var byKey = {};
+      cards.forEach(function (card) { byKey[card.key] = card; });
+      var tiles = [];
+      var flagNode = function (flag) {
+        return el("span", "flag", (flag === "High" ? "\u25B2 " : "\u25BC ") + flag);
+      };
 
-      var list = document.getElementById("visit-list");
-      list.textContent = "";
-      items.forEach(function (text) { list.appendChild(el("li", null, text)); });
-      document.getElementById("visit-summary").hidden = false;
-    }
+      var weight = byKey.weight;
+      if (weight && weight.big !== null) {
+        tiles.push({
+          label: "Weight", value: weight.big, unit: weight.unit,
+          note: weight.changeText ? weight.changeText + " since " + shortDate(weight.trendSince) : "As of " + formatDate(weight.date)
+        });
+      }
+      var bmi = byKey.bmi;
+      if (bmi && bmi.big !== null) {
+        tiles.push({ label: "BMI", value: bmi.big, unit: "", flag: bmi.flag, note: bmi.extra || "As of " + formatDate(bmi.date) });
+      }
+      var albumin = byKey.albumin;
+      if (albumin && albumin.big !== null) {
+        var direction = albumin.trendDirection === "same" ? "About the same"
+          : albumin.trendDirection === "down" ? "Down" : albumin.trendDirection === "up" ? "Up" : null;
+        tiles.push({
+          label: "Albumin", value: albumin.big, unit: albumin.unit, flag: albumin.flag,
+          note: direction ? direction + " since " + shortDate(albumin.trendSince) : "As of " + formatDate(albumin.date)
+        });
+      }
+      var labs = cards.filter(function (card) {
+        return card.key !== "weight" && card.key !== "bmi" && card.key !== "height" && card.big !== null && card.date;
+      });
+      if (labs.length) {
+        var newest = labs.map(function (card) { return card.date; })
+          .sort(function (a, b) { return timeOf(b) - timeOf(a); })[0];
+        var flagged = labs.filter(function (card) { return card.flag; }).length;
+        var notes = [];
+        if (isOld(newest)) notes.push("Over a year ago");
+        notes.push(flagged === 0 ? "No labs marked High or Low"
+          : flagged === 1 ? "1 lab marked High or Low" : flagged + " labs marked High or Low");
+        tiles.push({ label: "Latest labs", value: formatDate(newest), small: true, note: notes.join(" \u00B7 ") });
+      }
 
-    // Lowercases a card title for use mid-sentence ("Hemoglobin" ->
-    // "hemoglobin") but keeps abbreviations as written ("BUN", "ALT", "BMI").
-    function inSentence(title) {
-      return /^[A-Z][a-z]/.test(title) ? title.charAt(0).toLowerCase() + title.slice(1) : title;
+      var grid = document.getElementById("key-grid");
+      grid.textContent = "";
+      tiles.forEach(function (tile) {
+        var box = el("div", "key");
+        box.appendChild(el("p", "key-label", tile.label));
+        var value = el("p", "key-value" + (tile.small ? " small" : ""), tile.value);
+        if (tile.unit) value.appendChild(el("span", "unit", tile.unit));
+        box.appendChild(value);
+        var note = el("p", "key-note");
+        if (tile.flag) note.appendChild(flagNode(tile.flag));
+        note.appendChild(el("span", null, tile.note));
+        box.appendChild(note);
+        grid.appendChild(box);
+      });
+      document.getElementById("key-numbers").hidden = !tiles.length;
     }
 
     // True when a result date is more than 12 months before today.
@@ -734,6 +763,8 @@
         if (change < 0 && percent >= 5) card.trendFlag = "5% or more lost";
         card.trendDirection = Math.abs(change) < 1 ? "same" : change < 0 ? "down" : "up";
         card.trendSince = observationDate(first);
+        card.changeText = Math.abs(change) < 1 ? "No change"
+          : (change < 0 ? "Down " : "Up ") + Math.round(Math.abs(change)) + " lb (" + percent + "%)";
       }
       card.formatValue = function (q) {
         var lb = toPounds(q);
@@ -1276,7 +1307,14 @@
       if (!current.length) {
         body.appendChild(el("p", null, "No current nutrition plan is on file in this record. If you have a diet, supplement, tube feeding, or IV nutrition plan, ask your care team to add it to your record."));
       }
-      current.forEach(function (item) { body.appendChild(renderPlanItem(item)); });
+      var changed = planChanges(care);
+      current.forEach(function (item) {
+        var block = renderPlanItem(item);
+        if (changed[item.kind] === item) {
+          block.appendChild(el("p", "plan-meta", "Updated " + formatDate(item.start) + ". The previous plan is under Earlier plans."));
+        }
+        body.appendChild(block);
+      });
 
       if (earlier.length) {
         var details = el("details", "all");
@@ -1416,22 +1454,23 @@
       return words;
     }
 
-    // Visit summary line when a current plan replaced an earlier plan of the
-    // same kind within the last 6 months.
+    // For each kind of plan (IV, diet, supplement, tube feeding), the current
+    // item that replaced an earlier plan of the same kind within the last 6
+    // months. The plan card marks that item "Updated …".
     function planChanges(care) {
-      if (!care || !care.plan) return [];
+      if (!care || !care.plan) return {};
       var cutoff = new Date();
       cutoff.setMonth(cutoff.getMonth() - 6);
-      var lines = [];
+      var changed = {};
       Object.keys(PLAN_ORDER).forEach(function (kind) {
         var current = care.plan.filter(function (item) { return item.kind === kind && item.current; })
           .sort(function (a, b) { return timeOf(b.start) - timeOf(a.start); })[0];
         var earlier = care.plan.some(function (item) { return item.kind === kind && !item.current; });
         if (current && earlier && current.start && timeOf(current.start) >= cutoff.getTime()) {
-          lines.push("Your " + PLAN_WORDS[kind] + " plan changed on " + formatDate(current.start) + ". The details are under Your nutrition plan.");
+          changed[kind] = current;
         }
       });
-      return lines;
+      return changed;
     }
 
     // "What will be shared" list under the share button, built from what

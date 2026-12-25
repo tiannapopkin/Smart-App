@@ -1,6 +1,6 @@
 # Nutrition Snapshot
 
-A patient-facing SMART on FHIR app for **people on nutrition therapy**: a special diet, oral supplements, tube feeding (enteral nutrition), or IV nutrition (parenteral nutrition). After sign-in, the patient sees their **biometrics**, the **labs nutrition teams watch**, their **current nutrition plan**, and their **medications**, with trends, plain-language explanations, and a **"For your next visit"** summary. They can **share it with a new provider through a SMART Health Link and QR code** instead of filling in intake forms.
+A patient-facing SMART on FHIR app for **people on nutrition therapy**: a special diet, oral supplements, tube feeding (enteral nutrition), or IV nutrition (parenteral nutrition). After sign-in, the patient sees their **biometrics**, the **labs nutrition teams watch**, their **current nutrition plan**, and their **medications**, with trends, plain-language explanations, and a **key numbers** row at the top. They can **share it with a new provider through a SMART Health Link and QR code** instead of filling in intake forms.
 
 It runs as static files on GitHub Pages against the SMART Health IT R4 sandbox, which holds **synthetic patients only**.
 
@@ -9,7 +9,7 @@ It runs as static files on GitHub Pages against the SMART Health IT R4 sandbox, 
 
 | Summary tab | Labs tab | Phone |
 | --- | --- | --- |
-| ![Summary tab with For your next visit and the start of Your nutrition plan](docs/screenshots/summary.png) | ![Labs tab with albumin, hemoglobin, and glucose cards and charts](docs/screenshots/labs.png) | ![Summary tab at phone width](docs/screenshots/phone.png) |
+| ![Summary tab with the key numbers row and the start of Your nutrition plan](docs/screenshots/summary.png) | ![Labs tab with albumin, hemoglobin, and glucose cards and charts](docs/screenshots/labs.png) | ![Summary tab at phone width](docs/screenshots/phone.png) |
 
 | Your nutrition plan (Summary tab) | Medications tab |
 | --- | --- |
@@ -34,7 +34,7 @@ Steps:
    | Demo patient | What you will see |
    | --- | --- |
    | **Grace Whitfield** | Custom patient on home IV nutrition (start here): a year of recent results, weight and albumin going down, Low and High markers taken from the record's own ranges, a nutrition plan with IV nutrition, diet, and supplement (plus an earlier IV plan), and four medications |
-   | **Mr. Ervin Cummings** | Built-in record with older results, so the visit summary says the newest result is over a year old |
+   | **Mr. Ervin Cummings** | Built-in record with older results, so the Latest labs tile says the newest result is over a year ago |
    | **Mr. Bret Abdul Hayes** | Built-in record with a long medication list, including old prescriptions still marked active, and no nutrition plan |
    | **Mr. Abdul Koepp** | Built-in record with several labs missing ("No results on file for: …") and a diet order added by another sandbox user |
    | **Jordan Ellis** | Custom patient with no results, plan, or medications, so the empty-state message |
@@ -43,7 +43,7 @@ Steps:
 
 3. On **Authorize App Launch**, review the requested permissions and select **Approve**.
 4. The browser returns to `index.html`. **Success:** a teal **Nutrition Snapshot** bar with the patient's name and **Log out**, a patient banner, and four tabs: **Summary**, **Biometrics**, **Labs**, **Medications**.
-5. On **Summary**, read **For your next visit**, **Your nutrition plan**, and **Latest results**. Select a test name to jump to its tab.
+5. On **Summary**, read the **key numbers** (weight, BMI, albumin, latest labs), **Your nutrition plan**, and **Latest results**. Select a test name to jump to its tab.
 6. Open **Biometrics** or **Labs**. Hover over or tap a chart point to see its date and value, or focus a chart and use the arrow keys. Use **Last 6 / Last 12 / All** to change the chart range. Open **View all results** or **ⓘ Learn more** on any card.
 7. Open **Medications** to see current prescriptions with directions.
 8. Back on **Summary**, read **What will be shared**, then select **Create link and QR code** under **Share with your care team**. Scan the QR code with a phone, or select **Preview what they will see**.
@@ -64,7 +64,7 @@ Steps:
 - See their latest **biometrics** (weight, BMI, height) and **recent labs** (albumin, hemoglobin, glucose, triglycerides, potassium, BUN, creatinine, ALT, magnesium, phosphorus) as cards with value, unit, and date.
 - Read **Your nutrition plan**: each current diet, supplement, tube feeding, or IV nutrition order in plain words (what it is, how it is given, what is in it, when it started, who ordered it), plus earlier plans.
 - See **current medications** with directions, and a prompt to ask about prescriptions over a year old.
-- Read a **For your next visit** summary that lists results to ask about, downward trends, a recent plan change, how old their newest results are, and labs with no results on file.
+- See **key numbers** at a glance: weight and how much it changed, BMI and its range, albumin with its High/Low marker and direction, and the date of their latest labs with how many are marked High or Low.
 - Explore **interactive charts** for weight, albumin, glucose, triglycerides, magnesium, and phosphorus: hover, tap, or use the arrow keys for exact values, and switch between the last 6, last 12, or all readings. Range cut-offs appear as dashed lines.
 - Open **View all results** for a full dated history, and **Learn more** for plain-language notes that fit every kind of nutrition therapy.
 - See **what will be shared**, then **share** a SMART Health Link and QR code containing an International Patient Summary (Requirement 6).
@@ -76,7 +76,7 @@ Steps:
 - adds two more FHIR resources: MedicationRequest (prescriptions and IV nutrition) and NutritionOrder (diet, supplement, and tube feeding)
 - replaces the table with a portal-style layout (top bar, patient banner, tabs, cards) modeled on MyChart
 - adds interactive SVG charts with range buttons, tooltips, and keyboard support
-- adds High/Low markers, the visit summary, the nutrition plan card, the Medications tab, the Latest results table, View all results, Learn more notes, print and larger-text options
+- adds High/Low markers, the key numbers row, the nutrition plan card, the Medications tab, the Latest results table, View all results, Learn more notes, print and larger-text options
 - adds the International Patient Summary and SMART Health Link sharing, with a "What will be shared" list
 - limits sign-in to five demo patients that show every display state, two of them made for this app
 
@@ -87,7 +87,7 @@ Steps:
 | Resource | Requests (all GET) | Used for |
 | --- | --- | --- |
 | Patient | `Patient/{id}` (via `client.patient.read()`) | Banner (name, sex, birth date, age), top bar, sex-specific guidelines, IPS |
-| Observation | `Observation?patient={id}&code=http://loinc.org\|{codes}&_sort=-date&_count=50`, one search per measurement or lab | Cards, charts, trends, visit summary, Latest results, IPS |
+| Observation | `Observation?patient={id}&code=http://loinc.org\|{codes}&_sort=-date&_count=50`, one search per measurement or lab | Cards, charts, trends, key numbers, Latest results, IPS |
 | MedicationRequest | `MedicationRequest?patient={id}&_count=100` | IV nutrition in the nutrition plan, the Medications tab, IPS Medications section |
 | Medication (contained) | Read from `MedicationRequest.contained`, no separate request | What is in each IV nutrition bag (`Medication.ingredient`) and the bag size (`Medication.form`) |
 | NutritionOrder | `NutritionOrder?patient={id}&_count=50` | Diet, supplement, and tube feeding in the nutrition plan, IPS Plan of care section |
@@ -119,9 +119,9 @@ Where a test has two common codes (for example blood vs serum), both are request
 - High/Low markers come from `Observation.interpretation`, then `Observation.referenceRange`, then general adult guidelines (`rangeFlag()`). `Patient.gender` selects the hemoglobin and creatinine guideline. Grace Whitfield's results carry their own `referenceRange` and `interpretation`, so her markers and chart lines come from the record. The built-in sandbox patients have neither, so their markers use the guidelines.
 - **Nutrition plan** (`buildCare()`, `ivPlanItem()`, `nutritionPlanItems()`): a MedicationRequest whose medication name contains "parenteral nutrition", "TPN", or "PPN" becomes an IV nutrition item. FHIR R4 orders IV nutrition as a medication, and has no single standard code for a compounded bag, so the app recognises it by name. The app reads `dosageInstruction` (directions), `dispenseRequest.validityPeriod` (start and end), `authoredOn`, `requester`, and the contained Medication's `ingredient` and `form`. Each NutritionOrder becomes one item per part: `oralDiet` (type, schedule, texture, liquids, nutrient limits, instruction), each `supplement` (product, amount, schedule, instruction), and `enteralFormula` (formula, route, calories, rate, daily maximum, instruction), plus `foodPreferenceModifier` and `excludeFoodModifier`. Orders with `status` active or on-hold are current. Completed, stopped, and cancelled orders appear under **Earlier plans**. Entered-in-error and draft orders are skipped.
 - **Medications** (`renderMedications()`): active MedicationRequests other than IV nutrition, newest first. Directions come from `dosageInstruction.text`, or are built from the dose, `timing.repeat`, and `asNeeded` when there is no text (`directionsOf()`, `timingWords()`).
-- **Visit summary:** when a current plan replaced an earlier plan of the same kind in the last 6 months, it adds "Your IV nutrition plan changed on …" (`planChanges()`).
+- **Plan changes:** when a current plan replaced an earlier plan of the same kind in the last 6 months, its item in the plan card says "Updated …" and points to Earlier plans (`planChanges()`).
 
-**Code:** all requests are in `index.html`: `loadResults()`, `searchObservations()`, and `searchResources()` run the searches; `showResults()`, `renderResults()`, `renderPlan()`, and `renderMedications()` build the page; `showVisitSummary()`, `showGlance()`, `weightCard()`, `labCard()`, and `renderCard()` present the results; `renderShareContents()`, `ipsBundle()`, and `createHealthLink()` build the shared summary.
+**Code:** all requests are in `index.html`: `loadResults()`, `searchObservations()`, and `searchResources()` run the searches; `showResults()`, `renderResults()`, `renderPlan()`, and `renderMedications()` build the page; `showKeyNumbers()`, `showGlance()`, `weightCard()`, `labCard()`, and `renderCard()` present the results; `renderShareContents()`, `ipsBundle()`, and `createHealthLink()` build the shared summary.
 
 ## Requirement 3: SMART workflow and settings
 
@@ -142,11 +142,11 @@ Flow: `launch.html` → sandbox patient login and approval → redirect to `inde
 ## Requirement 4: Accurate and understandable information
 
 - **Presentation:** patient-facing labels (Weight, Albumin, "BUN (urea nitrogen)", "IV nutrition (parenteral)", "Diet by mouth"), dates such as "Dec 15, 2026", and the number and unit always shown together with the result's own date. Order details are shown in the order's own words, such as the directions and the amounts in each bag.
-- **Markers:** "▲ High" and "▼ Low" use a word and an arrow, so they don't rely on color alone. The visit summary words these neutrally ("Ask about your hemoglobin result…"). A footnote explains how markers are decided, and Learn more notes explain each test.
+- **Markers:** "▲ High" and "▼ Low" use a word and an arrow, so they don't rely on color alone. The Latest labs tile counts how many labs are marked, without judging them. A footnote explains how markers are decided, and Learn more notes explain each test.
 - **Written for every kind of nutrition therapy:** explanations mention food, supplements, tube feeding, and IV nutrition rather than assuming one. For example, glucose "can change with what and how you are fed, including meals, supplements, tube feeding, and IV nutrition".
-- **Missing data:** a biometric with no value shows **"Not recorded"**. Labs with no results are listed by name as "No results on file for: …" rather than silently left out, and the visit summary suggests asking whether they should be checked. With no current plan, the plan card says so and suggests asking the care team. With no prescriptions, the Medications tab says so. A patient with nothing on file sees an empty-state message, not a blank page. Charts and trends only appear with at least 2 readings. FHIR `name` is treated as a list that may be empty.
+- **Missing data:** a biometric with no value shows **"Not recorded"**. Labs with no results are listed by name as "No results on file for: …" rather than silently left out. The key numbers row leaves out any tile it has no data for, so a patient never sees a blank tile. With no current plan, the plan card says so and suggests asking the care team. With no prescriptions, the Medications tab says so. A patient with nothing on file sees an empty-state message, not a blank page. Charts and trends only appear with at least 2 readings. FHIR `name` is treated as a list that may be empty.
 - **Not recorded ≠ none:** the page states that conditions and allergies are not shown, *"which does not mean you have none."* The Medications tab says over-the-counter medicines and medicines from other providers may not be listed. The shared IPS marks Problems and Allergies "Not included in this summary" (`emptyReason` = `unavailable`), never "no known allergies".
-- **Old data:** records can be years old. Every result shows its date, and the visit summary says when the newest result is over a year old. Prescriptions often stay "active" in a record long after they end, so any active prescription over a year old shows "Ask your care team whether this is still current."
+- **Old data:** records can be years old. Every result shows its date, and the Latest labs tile says when the newest result is over a year ago. Prescriptions often stay "active" in a record long after they end, so any active prescription over a year old shows "Ask your care team whether this is still current."
 - **No advice:** the app does not judge whether a plan or medicine is right, or suggest changes. The plan card says "Your care team decides any changes," and the Medications tab says to ask before changing how any medicine is taken.
 - **Data quality:** the sandbox records total protein (LOINC 2885-2) in the wrong unit (for example "77.9 g/dL", when the normal range is about 6–8 g/dL). Showing it would mislead a patient, so the app leaves total protein out. Long order instructions are kept as written but folded under **Instructions**, so they don't crowd the card.
 - **Loading and errors:** loading states are shown as text. Errors are in plain language (for example "Log out, then sign in again" for 401/403), and the patient banner stays visible. If the plan or medication search fails, only that section shows a message.
@@ -235,7 +235,7 @@ Grace's story: she lost weight through the first half of 2026, started home IV n
 | File | Purpose |
 | --- | --- |
 | `launch.html` | Starts patient standalone sign-in with `FHIR.oauth2.authorize()`. |
-| `index.html` | Redirect target and the whole app: sign-in completion, data requests, tabs, cards, charts, nutrition plan, medications, visit summary, health link. |
+| `index.html` | Redirect target and the whole app: sign-in completion, data requests, tabs, cards, charts, nutrition plan, medications, key numbers, health link. |
 | `data/` | FHIR transaction Bundles for the custom test patients Grace Whitfield and Jordan Ellis. |
 | `docs/screenshots/` | Screenshots used in this README (synthetic data). |
 | `health.html` | Static hosting check. |
@@ -275,7 +275,7 @@ sequenceDiagram
   F-->>I: Prescriptions and IV nutrition orders
   I->>F: GET NutritionOrder by patient
   F-->>I: Diet, supplement, and tube feeding orders
-  I->>I: Cards, charts, nutrition plan, medications, visit summary
+  I->>I: Cards, charts, nutrition plan, medications, key numbers
 
   Note over P,R: Share with your care team
   P->>I: Read What will be shared, then Create link and QR code
