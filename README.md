@@ -4,8 +4,8 @@ A patient-facing SMART on FHIR app for **people receiving nutrition support**, s
 
 It runs as static files on GitHub Pages against the SMART Health IT R4 sandbox, which holds **synthetic patients only**.
 
-- **App:** https://tiannapopkin.github.io/Smart-App/launch.html
-- **Repository:** https://github.com/tiannapopkin/Smart-App
+- **App:** https://tiannapopkin.github.io/nutrition-snapshot/launch.html
+- **Repository:** https://github.com/tiannapopkin/nutrition-snapshot
 
 | Summary tab | Labs tab (chart tooltip) | Phone |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Screenshots show the synthetic sandbox patient Ervin Cummings.
 
 | Item | Value |
 | --- | --- |
-| First URL to open | `https://tiannapopkin.github.io/Smart-App/launch.html` |
+| First URL to open | `https://tiannapopkin.github.io/nutrition-snapshot/launch.html` |
 | Sandbox | SMART Health IT R4 sandbox (`launch.smarthealthit.org`). No launcher setup is needed: `launch.html` already contains the sandbox settings. |
 | Launch mode | Patient standalone launch (sandbox launch type `3`) |
 | Setup needed | **None.** Open the link, choose a patient, and approve. All settings are built in (see Requirement 3). |
@@ -112,7 +112,7 @@ Library: [`fhirclient.js` 3.0.1](https://docs.smarthealthit.org/client-js/), loa
 | FHIR server base URL (`iss`) | `sandboxIss`, built as `https://launch.smarthealthit.org/v/r4/sim/{encoded launchOptions}/fhir`. `authorize()` reads `{iss}/.well-known/smart-configuration` to find the authorization and token endpoints. |
 | Client ID | `my_web_app`: identifies the application to the authorization server. It is public, not a secret. The app is a public client with **no client secret**, and PKCE protects the code exchange instead. An access token is different again: a temporary credential issued after sign-in that grants access to data. |
 | Scopes | `launch/patient`: select a patient and return that patient's context. `openid fhirUser`: return an ID token naming the signed-in user. `patient/Patient.read`: read the signed-in patient's Patient record. `patient/Observation.read`: read that patient's Observations. Both data scopes are read-only and needed by the cards, charts, and IPS. The server may grant fewer scopes than requested. Requests outside the granted scopes fail with 401/403, and the app shows a plain-language message while keeping the patient banner. |
-| Redirect URI | `index.html`, resolved by the library to `https://tiannapopkin.github.io/Smart-App/index.html`. The authorization server sends the browser here with the authorization code. It must match the app's registered redirect URI, so codes are only delivered to this app. (The SMART sandbox accepts any redirect for testing.) |
+| Redirect URI | `index.html`, resolved by the library to `https://tiannapopkin.github.io/nutrition-snapshot/index.html`. The authorization server sends the browser here with the authorization code. It must match the app's registered redirect URI, so codes are only delivered to this app. (The SMART sandbox accepts any redirect for testing.) |
 | Starting authorization | `launch.html` calls `FHIR.oauth2.authorize({ clientId, scope, redirectUri, iss })`. The library performs discovery, creates the PKCE `code_verifier`, `code_challenge`, and a `state` value, saves them in `sessionStorage`, and redirects the browser to the authorization endpoint. |
 | Completing authorization | `index.html` calls `FHIR.oauth2.ready()`. It checks `state`, sends the authorization code and `code_verifier` to the token endpoint, receives the access token and the patient ID, and returns a `client`. Every `client.request()` then sends `Authorization: Bearer {access token}` to the FHIR server. |
 
