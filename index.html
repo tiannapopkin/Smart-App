@@ -781,7 +781,8 @@
       var card = baseCard("bmi", "BMI", newest, { below: 18.5 }, 1);
       var quantity = newest && newest.valueQuantity;
       if (hasValue(quantity)) {
-        var bmi = Number(quantity.value);
+        // Uses the shown (rounded) value, so "30.0" never reads as "Overweight range".
+        var bmi = Number(Number(quantity.value).toFixed(1));
         card.extra = bmi < 18.5 ? "Underweight range" : bmi < 25 ? "Healthy range"
           : bmi < 30 ? "Overweight range" : "Obesity range";
       }
