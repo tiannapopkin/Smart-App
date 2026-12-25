@@ -1666,6 +1666,8 @@
       var patientEntry = ipsEntry(patient);
       var vitals = [];
       var labs = [];
+      var vitalLines = [];
+      var labLines = [];
       KEYS.forEach(function (key) {
         var newest = latest(currentResults[key]);
         if (!newest) return;
@@ -1676,19 +1678,35 @@
         if (hasValue(obs.valueQuantity) && isFinite(Number(obs.valueQuantity.value))) {
           obs.valueQuantity.value = Number(Number(obs.valueQuantity.value).toFixed(shareDecimals(key)));
         }
-        (key === "weight" || key === "bmi" || key === "height" ? vitals : labs).push(ipsEntry(obs));
+        var isVital = key === "weight" || key === "bmi" || key === "height";
+        (isVital ? vitals : labs).push(ipsEntry(obs));
+        var quantity = obs.valueQuantity || {};
+        (isVital ? vitalLines : labLines).push((conceptText(obs.code) || key) + ": "
+          + (hasValue(quantity) ? quantity.value + " " + (quantity.unit || "") : "No value") + " (" + formatDate(observationDate(obs)) + ")");
       });
-      var notIncluded = function (title, code) {
+      // Every section carries a short readable narrative (section.text), as
+      // IPS expects. Viewers show it under "Show narrative".
+      var narrative = function (lines) {
+        return {
+          status: "generated",
+          div: "<div xmlns=\"http://www.w3.org/1999/xhtml\">" + (lines.length === 1
+            ? "<p>" + escapeHtml(lines[0]) + "</p>"
+            : "<ul>" + lines.map(function (line) { return "<li>" + escapeHtml(line) + "</li>"; }).join("") + "</ul>") + "</div>"
+        };
+      };
+      var notIncluded = function (title, code, why) {
         return {
           title: title, code: loincCode(code, title),
+          text: narrative([why]),
           emptyReason: {
             coding: [{ system: "http://terminology.hl7.org/CodeSystem/list-empty-reason", code: "unavailable", display: "Unavailable" }],
             text: "Not included in this summary"
           }
         };
       };
-      var listSection = function (title, code, entries) {
-        return { title: title, code: loincCode(code, title), entry: entries.map(function (item) { return { reference: item.fullUrl }; }) };
+      var notRead = "Not included in this summary. Nutrition Snapshot does not read this information, which does not mean there is none.";
+      var listSection = function (title, code, entries, lines) {
+        return { title: title, code: loincCode(code, title), text: narrative(lines), entry: entries.map(function (item) { return { reference: item.fullUrl }; }) };
       };
       // Current medications and IV nutrition (MedicationRequest), and current
       // diet, supplement, and tube feeding orders (NutritionOrder), each
@@ -1700,32 +1718,44 @@
         return copy;
       };
       var medications = [];
+      var medLines = [];
       var plans = [];
-      sharedMeds().forEach(function (request) { medications.push(ipsEntry(copyFor(request, "subject"))); });
+      var planLines = [];
+      var medLine = function (request) {
+        var directions = directionsOf(request.dosageInstruction);
+        return medicationName(request) + (directions ? ": " + directions : "");
+      };
+      sharedPlan().forEach(function (item) {
+        if (item.resource.resourceType === "NutritionOrder") {
+          planLines.push(PLAN_LABELS[item.kind] + ": " + item.name
+            + item.lines.map(function (line) { return ". " + line.label + ": " + line.text; }).join(""));
+        }
+      });
       var seen = [];
       sharedPlan().forEach(function (item) {
         if (seen.indexOf(item.resource) > -1) return;
         seen.push(item.resource);
-        if (item.resource.resourceType === "MedicationRequest") medications.push(ipsEntry(copyFor(item.resource, "subject")));
-        else plans.push(ipsEntry(copyFor(item.resource, "patient")));
+        if (item.resource.resourceType === "MedicationRequest") {
+          medications.push(ipsEntry(copyFor(item.resource, "subject")));
+          medLines.push(medLine(item.resource));
+        } else {
+          plans.push(ipsEntry(copyFor(item.resource, "patient")));
+        }
+      });
+      sharedMeds().forEach(function (request) {
+        medications.push(ipsEntry(copyFor(request, "subject")));
+        medLines.push(medLine(request));
       });
       var sections = [
-        notIncluded("Problems", "11450-4"),
-        notIncluded("Allergies and intolerances", "48765-2"),
-        medications.length ? listSection("Medications", "10160-0", medications) : notIncluded("Medications", "10160-0")
+        notIncluded("Problems", "11450-4", notRead),
+        notIncluded("Allergies and intolerances", "48765-2", notRead),
+        medications.length
+          ? listSection("Medications", "10160-0", medications, medLines)
+          : notIncluded("Medications", "10160-0", "Not included in this summary. No current prescriptions were found in this record, which does not mean there are none.")
       ];
-      if (vitals.length) sections.push(listSection("Vital signs", "8716-3", vitals));
-      if (labs.length) sections.push(listSection("Results", "30954-2", labs));
-      if (plans.length) {
-        var planSection = listSection("Plan of care: nutrition orders", "18776-5", plans);
-        planSection.text = {
-          status: "generated",
-          div: "<div xmlns=\"http://www.w3.org/1999/xhtml\">" + sharedPlan()
-            .filter(function (item) { return item.resource.resourceType === "NutritionOrder"; })
-            .map(function (item) { return escapeHtml(PLAN_LABELS[item.kind] + ": " + item.name); }).join("<br/>") + "</div>"
-        };
-        sections.push(planSection);
-      }
+      if (vitals.length) sections.push(listSection("Vital signs", "8716-3", vitals, vitalLines));
+      if (labs.length) sections.push(listSection("Results", "30954-2", labs, labLines));
+      if (plans.length) sections.push(listSection("Plan of care: nutrition orders", "18776-5", plans, planLines));
 
       var composition = ipsEntry({
         resourceType: "Composition",

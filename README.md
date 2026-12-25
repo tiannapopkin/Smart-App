@@ -181,7 +181,7 @@ Flow: `launch.html` → sandbox patient login and approval → redirect to `inde
 
 ## Requirement 6: "Kill the Clipboard" feature
 
-**What it shares:** an **International Patient Summary (IPS)**, a FHIR document Bundle containing a Composition, the Patient, the newest Observation for each biometric and lab, the current MedicationRequests (medications and IV nutrition), and the current NutritionOrders. It has **Medications**, **Vital signs**, **Results**, and **Plan of care: nutrition orders** sections, plus the required Problems and Allergies sections marked "Not included in this summary". Before sharing, the card lists exactly what will be included and what will not.
+**What it shares:** an **International Patient Summary (IPS)**, a FHIR document Bundle containing a Composition, the Patient, the newest Observation for each biometric and lab, the current MedicationRequests (medications and IV nutrition), and the current NutritionOrders. It has **Medications**, **Vital signs**, **Results**, and **Plan of care: nutrition orders** sections, plus the required Problems and Allergies sections marked "Not included in this summary". Every section also carries a short readable narrative (`section.text`), which viewers show under "Show narrative". Before sharing, the card lists exactly what will be included and what will not.
 
 **How it works** (`renderShareContents()`, `ipsBundle()`, and `createHealthLink()` in `index.html`):
 
