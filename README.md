@@ -7,16 +7,6 @@ It runs as static files on GitHub Pages against the SMART Health IT R4 sandbox, 
 - **App:** https://tiannapopkin.github.io/nutrition-snapshot/launch.html
 - **Repository:** https://github.com/tiannapopkin/nutrition-snapshot
 
-| Summary tab | Labs tab | Phone |
-| --- | --- | --- |
-| ![Summary tab with the key numbers row and the start of Your nutrition plan](docs/screenshots/summary.png) | ![Labs tab with albumin, hemoglobin, and glucose cards and charts](docs/screenshots/labs.png) | ![Summary tab at phone width](docs/screenshots/phone.png) |
-
-| Your nutrition plan (Summary tab) | Medications tab |
-| --- | --- |
-| ![Nutrition plan card showing IV nutrition with what is in each bag, a diet by mouth, and an oral supplement](docs/screenshots/plan.png) | ![Medications tab listing four current prescriptions with directions](docs/screenshots/medications.png) |
-
-Screenshots show Grace Whitfield, a custom synthetic test patient made for this app (see [Custom test patients](#custom-test-patients)).
-
 ## Launch instructions
 
 | Item | Value |
@@ -194,10 +184,6 @@ Flow: `launch.html` → sandbox patient login and approval → redirect to `inde
 
 **What the recipient sees:** scanning the QR code opens the SMART Health Card viewer, which fetches the encrypted file, decrypts it with the key in the link, and shows the patient's name and date of birth, their medications including IV nutrition with directions, and their vital signs and labs with dates and flags.
 
-| Patient creates a link and QR code | Recipient's view after scanning |
-| --- | --- |
-| ![Share with your care team card with the What will be shared list, a QR code, and the health link](docs/screenshots/share.jpg) | ![SMART Health Card viewer showing the International Patient Summary with medications, vital signs, and lab results](docs/screenshots/viewer.jpg) |
-
 **How it reduces repeated data entry:** instead of a patient recalling their medications, what is in their IV nutrition, their weight, and recent labs on an intake clipboard, a new dietitian, home infusion pharmacy, emergency department, or clinic scans one code and receives structured, standards-based data (IPS, LOINC) that their system can display or import.
 
 **What works now and what is planned:** creating, encrypting, hosting, QR display, and viewing all work with synthetic data. Shared values are rounded to the same decimals the app shows. Demo-server links are removed after a while, so a new link is created for each test. Planned improvements: a passcode and expiry on the link, letting the patient choose which items to include, and hosting files on a server the app controls.
@@ -237,7 +223,7 @@ Grace's story: she lost weight through the first half of 2026, started home IV n
 | `launch.html` | Starts patient standalone sign-in with `FHIR.oauth2.authorize()`. |
 | `index.html` | Redirect target and the whole app: sign-in completion, data requests, tabs, cards, charts, nutrition plan, medications, key numbers, health link. |
 | `data/` | FHIR transaction Bundles for the custom test patients Grace Whitfield and Jordan Ellis. |
-| `docs/screenshots/` | Screenshots used in this README (synthetic data). |
+| `docs/screenshots/` | Screenshots of the app with synthetic data. They aren't shown in this README. |
 | `health.html` | Static hosting check. |
 | `launch/launch.html` | Starter-app patient-picker page, not used by this app's main flow. |
 | `prompts/` | The course prompt used to start the Observation work. |
