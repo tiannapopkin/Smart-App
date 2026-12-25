@@ -5,12 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign in | Nutrition Snapshot</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5; color: #1c2328; background: #f3f6f8; }
+    .topbar { background: #0b5f6b; color: #fff; padding: 0.7rem 1rem; font-weight: 700; font-size: 1.15rem; }
+    main { max-width: 32rem; margin: 2rem auto 0; background: #fff; border: 1px solid #d7dde2; border-radius: 10px; padding: 1.5rem; }
+    h1 { font-size: 1.4rem; margin: 0 0 0.5rem; }
+    a { color: #0b5f6b; }
+    .error { color: #8a1f1f; }
+  </style>
 </head>
 <body>
+  <header class="topbar">Nutrition Snapshot</header>
   <main>
     <h1>Starting patient sign-in…</h1>
     <p>You are leaving this page for the SMART sandbox. Sign in there as the patient, then the sandbox sends you back here.</p>
-    <p id="error"></p>
+    <p id="error" class="error"></p>
   </main>
   <script>
     // Patient standalone against the SMART Health IT R4 sandbox.
@@ -20,10 +29,10 @@
     // still start this same page.
     // The second value lists the synthetic patients offered at sign-in:
     // Grace Whitfield (custom test patient made for this app, see
-    // data/demo-patient-grace.json), Ervin Cummings (full record, older
-    // results), Bret Hayes (partial), Abdul Koepp (no albumin), and Jordan
-    // Ellis (custom patient with no results, data/demo-patient-jordan.json),
-    // so every display state can be seen.
+    // data/demo-patient-grace.json), Ervin Cummings (older results), Bret
+    // Hayes (long medication list), Abdul Koepp (several labs missing), and
+    // Jordan Ellis (custom patient with no results,
+    // data/demo-patient-jordan.json), so every display state can be seen.
     var demoPatients = [
       "5213772",
       "b788d779-2f34-4648-839d-a16eb638ce0c",

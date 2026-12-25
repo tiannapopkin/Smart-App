@@ -42,7 +42,9 @@
     .brand { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; font-size: 1.15rem; letter-spacing: 0.01em; }
     .brand svg { flex: none; }
     .account { display: flex; align-items: center; gap: 0.75rem; }
-    .account-name { font-weight: 600; }
+    .brand span, .logout { white-space: nowrap; }
+    .account { min-width: 0; }
+    .account-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 16rem; }
     .avatar {
       flex: none; width: 2.25rem; height: 2.25rem; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
@@ -151,6 +153,7 @@
     .med-list li:last-child { border-bottom: none; }
     .med-name { font-weight: 600; }
     .med-list p { margin: 0.2rem 0 0; }
+    .meds-note { margin: 0 0 0.5rem; padding: 0.5rem 0.75rem; border-radius: 6px; background: var(--brand-tint); font-size: 0.95rem; }
     .share-contents { margin: 0.3rem 0 0.5rem; padding-left: 1.2rem; }
     .share-contents li + li { margin-top: 0.2rem; }
     .share p { margin: 0.4rem 0; }
@@ -208,6 +211,13 @@
       .print-only { display: block; }
       .flag { background: none; }
     }
+    @media (max-width: 40rem) {
+      .topbar-inner { gap: 0.5rem; padding: 0.6rem 0.75rem; }
+      .brand { font-size: 1rem; gap: 0.4rem; }
+      .account { gap: 0.5rem; }
+      .account-name { max-width: 8rem; }
+      .logout { font-size: 0.9rem; padding: 0.25rem 0.55rem; }
+    }
     @media (max-width: 30rem) {
       .account-name { display: none; }
       .icon-button .label { display: none; }
@@ -237,7 +247,6 @@
       <h1 id="signed-out-heading">Welcome to Nutrition Snapshot</h1>
       <p>Sign in to view your biometrics, lab results, nutrition plan, and medications from your health record.</p>
       <a class="button" href="./launch.html">Sign in</a>
-      <a href="./health.html">Health check</a>
     </section>
 
     <p id="loading" class="status" role="status" hidden>Loading…</p>
@@ -349,9 +358,10 @@
       <div id="panel-medications" class="panel inactive" role="tabpanel" aria-labelledby="tab-medications" tabindex="0">
         <section id="meds" class="meds" aria-labelledby="meds-heading" hidden>
           <h2 id="meds-heading">Current medications</h2>
+          <p id="meds-old" class="meds-note" hidden></p>
           <ul id="meds-list" class="med-list"></ul>
           <p id="meds-empty" class="status" hidden></p>
-          <p class="footnote">Active prescriptions in this record. Over-the-counter medicines and medicines from other providers may not be listed. IV nutrition is shown under Your nutrition plan on the Summary tab. Ask your pharmacist or care team before changing how you take any medicine.</p>
+          <p class="footnote">Active prescriptions in this record. Over-the-counter medicines and medicines from other providers may not be listed.<span id="meds-iv-note" hidden> IV nutrition is shown under Your nutrition plan on the Summary tab.</span> Ask your pharmacist or care team before changing how you take any medicine.</p>
         </section>
       </div>
 
@@ -463,7 +473,8 @@
     // Shows the patient banner and the name in the top bar. Reads
     // Patient.name, gender and birthDate.
     // You should see the patient's name, then "Male · Born Nov 9, 1942 · 84 years",
-    // with "Not recorded" for anything missing.
+    // with "not recorded" for a missing birth date. Sex is left out when it
+    // is not recorded.
     function showPatient(patient) {
       patientGender = patient.gender || null;
       currentPatient = patient;
@@ -485,14 +496,13 @@
         formatGender(patient.gender),
         patient.birthDate ? "Born " + formatDate(patient.birthDate) : "Birth date not recorded",
         formatAge(patient.birthDate)
-      ].join(" \u00B7 ");
+      ].filter(Boolean).join(" \u00B7 ");
     }
 
     // Requests this patient's results, one search per measurement or lab,
     // using the patient id from the signed-in client (never a fixed id):
     //   GET Observation?patient=<id>&code=http://loinc.org|<code>[,<code>]&_sort=-date
-    // with the LOINC codes listed in CODES above. It prints one line to the
-    // browser console with how many results came back for each.
+    // with the LOINC codes listed in CODES above.
     // You should see the result cards, the "no results" message, or a
     // plain-language error. The patient banner stays either way.
     function loadResults(client) {
@@ -501,12 +511,9 @@
         return searchObservations(client, patientId, CODES[key]);
       })).then(function (lists) {
         var results = {};
-        var counts = {};
         KEYS.forEach(function (key, index) {
           results[key] = withCode(lists[index], CODES[key]);
-          counts[key + " (" + CODES[key].join(", ") + ")"] = results[key].length;
         });
-        console.log("Observation results per LOINC code:", counts);
         return results;
       });
       // Orders are loaded alongside results. If one of these searches
@@ -519,8 +526,6 @@
         .catch(function (error) { return { error: error }; });
       return Promise.all([observations, medicationRequests, nutritionOrders]).then(function (all) {
         var care = buildCare(all[1], all[2]);
-        console.log("MedicationRequests:", all[1].error ? "error" : all[1].length,
-          "| NutritionOrders:", all[2].error ? "error" : all[2].length);
         showResults(all[0], care);
       }, function (error) {
         showResultsError(error);
@@ -1211,7 +1216,7 @@
         detail: medication && medication.form && medication.form.text,
         status: request.status, current: CURRENT.indexOf(request.status) > -1,
         start: period.start || request.authoredOn, end: period.end || null,
-        orderedBy: request.requester && request.requester.display,
+        orderedBy: request.requester && personName(request.requester.display),
         lines: lines, contents: contents, contentsLabel: "What is in each bag",
         resource: request
       };
@@ -1225,7 +1230,7 @@
       var base = function (kind, name) {
         return {
           kind: kind, name: name, status: order.status, current: CURRENT.indexOf(order.status) > -1,
-          start: order.dateTime, end: null, orderedBy: order.orderer && order.orderer.display,
+          start: order.dateTime, end: null, orderedBy: order.orderer && personName(order.orderer.display),
           lines: [], contents: [], resource: order
         };
       };
@@ -1251,7 +1256,10 @@
       }
       (order.supplement || []).forEach(function (supplement) {
         var item = base("supplement", supplement.productName || conceptText(supplement.type) || "Supplement");
-        if (supplement.productName && conceptText(supplement.type)) item.detail = conceptText(supplement.type);
+        if (supplement.productName && conceptText(supplement.type)
+          && firstWord(supplement.productName) !== firstWord(conceptText(supplement.type))) {
+          item.detail = conceptText(supplement.type);
+        }
         var amount = [];
         if (supplement.quantity && hasValue(supplement.quantity)) amount.push(plainNumber(supplement.quantity.value) + " " + (supplement.quantity.unit || ""));
         var when = timingWords((supplement.schedule || [])[0]);
@@ -1387,8 +1395,11 @@
     function renderMedications(care) {
       var list = document.getElementById("meds-list");
       var empty = document.getElementById("meds-empty");
+      var oldNote = document.getElementById("meds-old");
       list.textContent = "";
       empty.hidden = true;
+      oldNote.hidden = true;
+      document.getElementById("meds-iv-note").hidden = !(care.plan || []).some(function (item) { return item.kind === "iv"; });
       if (care.meds === null) {
         empty.textContent = isPermissionError(care.medsError)
           ? "Medications could not be loaded because the app may not have permission. Log out, then sign in again."
@@ -1403,15 +1414,24 @@
         item.appendChild(el("p", "med-name", medicationName(request)));
         item.appendChild(el("p", null, directionsOf(request.dosageInstruction) || "Directions not recorded. Check the pharmacy label."));
         var meta = [request.authoredOn ? "Prescribed " + formatDate(request.authoredOn) : "Date not recorded"];
-        if (request.requester && request.requester.display) meta.push("by " + request.requester.display);
+        if (request.requester && request.requester.display) meta.push("by " + personName(request.requester.display));
         if (request.status === "on-hold") meta.push("On hold");
         item.appendChild(el("p", "plan-meta", meta.join(" ")));
-        // Prescriptions can stay "active" in a record long after they end.
-        if (request.authoredOn && isOld(request.authoredOn)) {
-          item.appendChild(el("p", "plan-meta", "Prescribed over a year ago. Ask your care team whether this is still current."));
-        }
         list.appendChild(item);
       });
+      // Prescriptions can stay "active" in a record long after they end, so
+      // one note above the list counts the ones written over a year ago.
+      var old = (care.meds || []).filter(function (request) {
+        return request.authoredOn && isOld(request.authoredOn);
+      }).length;
+      if (old) {
+        var total = care.meds.length;
+        oldNote.textContent = total === 1
+          ? "This prescription was written over a year ago. Ask your care team whether it is still current."
+          : (old === total ? "All " + total + " of these prescriptions were" : old + " of these " + total + " prescriptions " + (old === 1 ? "was" : "were"))
+            + " written over a year ago. Ask your care team which are still current.";
+        oldNote.hidden = false;
+      }
       document.getElementById("meds").hidden = false;
     }
 
@@ -1913,9 +1933,21 @@
       return parts.length ? parts.join(" ") : "Name not recorded";
     }
 
+    // Left out of the banner when the record has no sex or says "unknown".
     function formatGender(gender) {
-      if (!gender) return "Sex not recorded";
+      if (!gender || gender === "unknown") return "";
       return gender.charAt(0).toUpperCase() + gender.slice(1);
+    }
+
+    // Synthetic sandbox records add numbers to names ("Dr. Mickey576
+    // Johnston597"). This shows the name without them.
+    function personName(display) {
+      if (!display) return display;
+      return String(display).replace(/([A-Za-z\u00C0-\u024F'.-])\d+\b/g, "$1").replace(/\s+/g, " ").trim();
+    }
+
+    function firstWord(text) {
+      return String(text || "").trim().split(/\s+/)[0].toLowerCase();
     }
 
     // Shows a FHIR date or dateTime as a readable date, e.g. "Mar 4, 2021".
