@@ -7,11 +7,11 @@ It runs as static files on GitHub Pages against the SMART Health IT R4 sandbox, 
 - **App:** https://tiannapopkin.github.io/nutrition-snapshot/launch.html
 - **Repository:** https://github.com/tiannapopkin/nutrition-snapshot
 
-| Summary tab | Labs tab (chart tooltip) | Phone |
+| Summary tab | Labs tab | Phone |
 | --- | --- | --- |
-| ![Summary tab with For your next visit and Latest results](docs/screenshots/summary.png) | ![Labs tab with albumin chart and tooltip](docs/screenshots/labs.png) | ![Summary tab at phone width](docs/screenshots/phone.png) |
+| ![Summary tab with For your next visit and Latest results](docs/screenshots/summary.png) | ![Labs tab with albumin, hemoglobin, and glucose cards and charts](docs/screenshots/labs.png) | ![Summary tab at phone width](docs/screenshots/phone.png) |
 
-Screenshots show the synthetic sandbox patient Ervin Cummings.
+Screenshots show Grace Whitfield, a custom synthetic test patient made for this app (see [Custom test patients](#custom-test-patients)).
 
 ## Launch instructions
 
@@ -29,10 +29,11 @@ Steps:
 
    | Demo patient | What you will see |
    | --- | --- |
-   | **Mr. Ervin Cummings** | Full record with charts and trends (start here) |
+   | **Grace Whitfield** | Custom patient on nutrition support (start here): a year of recent results, weight and albumin going down, Low and High markers taken from the record's own ranges, and a full visit summary |
+   | **Mr. Ervin Cummings** | Full record with older results, so the visit summary says the newest result is over a year old |
    | **Mr. Bret Abdul Hayes** | Partial record: most labs have only one result, so they show no chart or trend |
    | **Mr. Abdul Koepp** | Missing labs: "No results on file for: Albumin, ALT (liver)", and no albumin line in the visit summary |
-   | **Ada Lovelace** | No nutrition results, so the empty-state message |
+   | **Jordan Ellis** | Custom patient with no results, so the empty-state message |
 
 3. On **Authorize App Launch**, review the requested permissions and select **Approve**.
 4. The browser returns to `index.html`. **Success:** a teal **Nutrition Snapshot** bar with the patient's name and **Log out**, a patient banner, and three tabs: **Summary**, **Biometrics**, **Labs**.
@@ -63,11 +64,11 @@ Steps:
 - adds interactive SVG charts with range buttons, tooltips, and keyboard support
 - adds High/Low markers, the visit summary, the Latest results table, View all results, Learn more notes, print and larger-text options
 - adds the International Patient Summary and SMART Health Link sharing
-- limits sign-in to four demo patients that show every display state
+- limits sign-in to five demo patients that show every display state
 
 ## Requirement 2: FHIR data retrieval and use
 
-**Sandbox:** `https://launch.smarthealthit.org/v/r4/sim/…/fhir` (FHIR R4, synthetic data). The app only reads data from the FHIR server. It never creates, updates, or deletes resources.
+**Sandbox:** `https://launch.smarthealthit.org/v/r4/sim/…/fhir` (FHIR R4, synthetic data). The app only reads data from the FHIR server. It never creates, updates, or deletes resources. (The custom test patients were loaded once, separately; see [Custom test patients](#custom-test-patients).)
 
 | Resource | Requests (all GET) | Used for |
 | --- | --- | --- |
@@ -98,7 +99,7 @@ Where a test has two common codes (for example blood vs serum), both are request
 - It picks the newest result by `effectiveDateTime`, then `effectivePeriod.start`, then `issued` (`latest()`).
 - It reads `valueQuantity.value` and `.unit`. Weight is shown in lb with kg, and height in ft/in with cm, for display only.
 - Charts and trends use the newest dated results, one per day (`lastReadings()`, `renderChart()`).
-- High/Low markers come from `Observation.interpretation`, then `Observation.referenceRange`, then general adult guidelines (`rangeFlag()`). `Patient.gender` selects the hemoglobin and creatinine guideline.
+- High/Low markers come from `Observation.interpretation`, then `Observation.referenceRange`, then general adult guidelines (`rangeFlag()`). `Patient.gender` selects the hemoglobin and creatinine guideline. Grace Whitfield's results carry their own `referenceRange` and `interpretation`, so her markers and chart lines come from the record. The built-in sandbox patients have neither, so their markers use the guidelines.
 
 **Code:** all requests are in `index.html`: `loadResults()` and `searchObservations()` run the searches; `showResults()` and `renderResults()` build the page; `showVisitSummary()`, `showGlance()`, `weightCard()`, `labCard()`, and `renderCard()` present the data; `ipsBundle()` and `createHealthLink()` build the shared summary.
 
@@ -186,12 +187,26 @@ In a real care setting, Nutrition Snapshot would need more than the sandbox can 
 - **Language and readability.** Explanations in more languages and plain-language wording tested with patients.
 - **Safer sharing.** A passcode and set expiry on links, letting the patient choose what to share, and a record of who viewed it.
 
+## Custom test patients
+
+The built-in sandbox patients are general Synthea records, so none of them looks like a person on nutrition support. I made two synthetic test patients for this app and loaded them into the open SMART sandbox FHIR server (`https://r4.smarthealthit.org`), which the sign-in sandbox reads from.
+
+| Patient | FHIR id | File | Contents |
+| --- | --- | --- | --- |
+| Grace Whitfield | `Patient/5213772` | `data/demo-patient-grace.json` | 1 Patient and 93 Observations from Jan to Dec 2026: monthly weight and BMI, height, and 8 rounds of the 8 labs. Each lab has a `referenceRange` and an `interpretation` (H, L, or N). |
+| Jordan Ellis | `Patient/5213780` | `data/demo-patient-jordan.json` | 1 Patient with no Observations, for the empty state. |
+
+**How they were made:** each file is a FHIR `transaction` Bundle. It was sent with one `POST` to the server's base URL. The Patient entry uses `urn:uuid` as its `fullUrl`, and each Observation's `subject` points to that `urn:uuid`, so the server links them to the new Patient id in one step. The Patient is tagged with an identifier (`https://github.com/tiannapopkin/nutrition-snapshot|demo-patient-grace`) and uses `ifNoneExist`, so sending the file again does not create a second Grace.
+
+**Why the file is kept here:** the sandbox is shared and public, so anyone can change or delete its data. (A built-in patient this app first used, Ada Lovelace, was deleted by someone else in December 2026.) If a custom patient is gone, send its file again as a `POST` to `https://r4.smarthealthit.org/` with `Content-Type: application/fhir+json`, then put the new Patient id in `demoPatients` in `launch.html`. Only resend a file if the patient is gone, because the Observations in Grace's file would otherwise be added twice.
+
 ## Files
 
 | File | Purpose |
 | --- | --- |
 | `launch.html` | Starts patient standalone sign-in with `FHIR.oauth2.authorize()`. |
 | `index.html` | Redirect target and the whole app: sign-in completion, data requests, tabs, cards, charts, visit summary, health link. |
+| `data/` | FHIR transaction Bundles for the custom test patients Grace Whitfield and Jordan Ellis. |
 | `docs/screenshots/` | Screenshots used in this README (synthetic data). |
 | `health.html` | Static hosting check. |
 | `launch/launch.html` | Starter-app patient-picker page, not used by this app's main flow. |
@@ -244,6 +259,6 @@ sequenceDiagram
 
 ## How this was built
 
-I started from the Break the Code starter app and used AI-assisted coding ("vibe coding"), beginning with the course prompt. I then directed each change myself. I chose the nutrition-support focus because these patients rely on frequent weights and labs shared across several care teams, then picked the biometrics and labs, shaped the wording and layout (modeled on patient portals), and decided what to leave out, such as total protein. I tested each change with synthetic patients and checked which sandbox patients have nutrition data.
+I started from the Break the Code starter app and used AI-assisted coding ("vibe coding"), beginning with the course prompt. I then directed each change myself. I chose the nutrition-support focus because these patients rely on frequent weights and labs shared across several care teams, then picked the biometrics and labs, shaped the wording and layout (modeled on patient portals), and decided what to leave out, such as total protein. I tested each change with synthetic patients and checked which sandbox patients have nutrition data. Because none of them looked like a person on nutrition support, I designed two custom test patients and loaded them into the sandbox as FHIR transaction Bundles.
 
 References: [SMART App Launch](https://hl7.org/fhir/smart-app-launch/) · [FHIR R4](https://hl7.org/fhir/R4/) · [International Patient Summary](https://hl7.org/fhir/uv/ips/) · [SMART Health Links](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html) · [CMS Kill the Clipboard](https://www.cms.gov/health-tech-ecosystem/early-adopters/kill-the-clipboard)
