@@ -1311,7 +1311,7 @@
       current.forEach(function (item) {
         var block = renderPlanItem(item);
         if (changed[item.kind] === item) {
-          block.appendChild(el("p", "plan-meta", "Updated " + formatDate(item.start) + ". The previous plan is under Earlier plans."));
+          block.appendChild(el("p", "plan-meta", "This plan replaced an earlier one, listed under Earlier plans."));
         }
         body.appendChild(block);
       });
@@ -1456,7 +1456,7 @@
 
     // For each kind of plan (IV, diet, supplement, tube feeding), the current
     // item that replaced an earlier plan of the same kind within the last 6
-    // months. The plan card marks that item "Updated …".
+    // months. The plan card notes that it replaced an earlier plan.
     function planChanges(care) {
       if (!care || !care.plan) return {};
       var cutoff = new Date();
