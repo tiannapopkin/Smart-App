@@ -1367,6 +1367,10 @@
         if (request.requester && request.requester.display) meta.push("by " + request.requester.display);
         if (request.status === "on-hold") meta.push("On hold");
         item.appendChild(el("p", "plan-meta", meta.join(" ")));
+        // Prescriptions can stay "active" in a record long after they end.
+        if (request.authoredOn && isOld(request.authoredOn)) {
+          item.appendChild(el("p", "plan-meta", "Prescribed over a year ago. Ask your care team whether this is still current."));
+        }
         list.appendChild(item);
       });
       document.getElementById("meds").hidden = false;
