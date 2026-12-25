@@ -1,0 +1,19 @@
+{
+ "resourceType": "Bundle",
+ "type": "transaction",
+ "entry": [
+  {
+   "fullUrl": "urn:uuid:3b8e6f21-9c4a-4d7e-8a15-6f0c2e9d4b72",
+   "resource": {
+    "resourceType": "Patient",
+    "identifier": [{"system": "https://github.com/tiannapopkin/nutrition-snapshot", "value": "demo-patient-jordan"}],
+    "active": true,
+    "name": [{"use": "official", "family": "Ellis", "given": ["Jordan"]}],
+    "gender": "unknown",
+    "birthDate": "1990-09-03",
+    "text": {"status": "generated", "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Jordan Ellis. Synthetic test patient with no results, created for the Nutrition Snapshot demo. Not a real person.</div>"}
+   },
+   "request": {"method": "POST", "url": "Patient", "ifNoneExist": "identifier=https://github.com/tiannapopkin/nutrition-snapshot|demo-patient-jordan"}
+  }
+ ]
+}
