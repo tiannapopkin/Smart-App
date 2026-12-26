@@ -32,11 +32,11 @@ Steps:
    The built-in patients live on a shared public sandbox, so other users can change their data. What they show may differ slightly from this table.
 
 3. On **Authorize App Launch**, review the requested permissions and select **Approve**.
-4. The browser returns to `index.html`. **Success:** a teal **Nutrition Snapshot** bar with the patient's name and **Log out**, a patient banner, and four tabs: **Summary**, **Biometrics**, **Labs**, **Medications**.
+4. The browser returns to `index.html`. **Success:** a white **Nutrition Snapshot** bar with the patient's name and **Log out**, a patient banner, and four tabs: **Summary**, **Biometrics**, **Labs**, **Medications**.
 5. On **Summary**, read the **key numbers** (weight, BMI, albumin, latest labs), **Your nutrition plan**, and **Latest results**. Select a test name to jump to its tab.
 6. Open **Biometrics** or **Labs**. Hover over or tap a chart point to see its date and value, or focus a chart and use the arrow keys. Use **Last 6 / Last 12 / All** to change the chart range. Open **View all results** or **ⓘ Learn more** on any card.
 7. Open **Medications** to see current prescriptions with directions.
-8. Back on **Summary**, read **What will be shared**, then select **Create link and QR code** under **Share with your care team**. Scan the QR code with a phone, or select **Preview what they will see**.
+8. Select **Share** in the patient banner to go to **Share with your care team** on the Summary tab. Read **What will be shared**, then select **Create link and QR code**. Scan the QR code with a phone, or select **Preview what they will see**.
 9. Optional: **Print** (or Save as PDF) and **A+ Larger text** are in the patient banner. **Log out** clears the session; open `launch.html` again to try another patient.
 
 `health.html` confirms the site is being served. If sign-in shows an error, close the tab and start again from step 1.
